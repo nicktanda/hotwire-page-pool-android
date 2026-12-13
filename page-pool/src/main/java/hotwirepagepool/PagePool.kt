@@ -6,6 +6,7 @@ import hotwirepagepool.containers.PageHosts
 import hotwirepagepool.decisions.PageMarkers
 import hotwirepagepool.decisions.PagePoolMemory
 import hotwirepagepool.decisions.PagePoolState
+import hotwirepagepool.decisions.isAppUrl
 import hotwirepagepool.loading.FrameWaiter
 import hotwirepagepool.loading.LoadBehind
 import hotwirepagepool.loading.MainRestarts
@@ -213,13 +214,13 @@ class PagePool(
     // --- Navigating ---
 
     override fun navigate(url: String) = guard.run {
-        if (refused("navigate")) return@run
+        if (refused("navigate") || !isAppUrl(url)) return@run
         navigation.navigate(url)
     }
 
     /** A notification or link is about something that has happened since, so a kept copy of the page is loaded fresh. */
     fun navigateFresh(url: String) = guard.run {
-        if (refused("navigate")) return@run
+        if (refused("navigate") || !isAppUrl(url)) return@run
         navigation.nextVisitFresh = true
         navigation.navigate(url)
     }

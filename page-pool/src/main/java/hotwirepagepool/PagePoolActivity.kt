@@ -82,7 +82,7 @@ abstract class PagePoolActivity : HotwireActivity(), PagePoolHost {
     /** Opens [url] from outside the app, such as a notification, so back returns to the page the person was on. */
     fun openFromOutside(url: String) {
         pagePool.onOpenedFromOutside()
-        if (pagePool.switchedOn) {
+        if (pagePool.switchedOn && PagePoolSettings.isAppUrl(url)) {
             pagePool.navigateFresh(url)
         } else {
             delegate.currentNavigator?.route(url)

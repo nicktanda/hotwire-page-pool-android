@@ -152,6 +152,12 @@ open class PagePoolWebFragment : HotwireWebFragment() {
         inPageBack?.sync()
     }
 
+    /** Hotwire's bridge only releases this screen when its WebView moves, so a screen destroyed still holding it would leak the activity. */
+    override fun onDestroy() {
+        onWebViewDetached(navigator.session.webView)
+        super.onDestroy()
+    }
+
     private fun WebView.hasHistoryBehind(): Boolean = copyBackForwardList().currentIndex > 0
 
     private fun readAsset(name: String): String? = try {
