@@ -1,0 +1,41 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+def demoBaseUrl = project.findProperty("demoBaseUrl") ?: "http://10.0.2.2:3000"
+def demoStartPath = project.findProperty("demoStartPath") ?: "/"
+def demoUserAgentPrefix = project.findProperty("demoUserAgentPrefix") ?: ""
+
+android {
+    namespace "hotwirepagepool.demo"
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "hotwirepagepool.demo"
+        minSdk 28
+        targetSdk 36
+        versionCode 1
+        versionName "1.0"
+        buildConfigField "String", "BASE_URL", "\"${demoBaseUrl}\""
+        buildConfigField "String", "START_PATH", "\"${demoStartPath}\""
+        buildConfigField "String", "USER_AGENT_PREFIX", "\"${demoUserAgentPrefix}\""
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+    buildFeatures {
+        buildConfig true
+    }
+}
+
+dependencies {
+    implementation project(':page-pool')
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'com.google.android.material:material:1.12.0'
+}
