@@ -1,6 +1,6 @@
 # hotwire-page-pool-android
 
-The page pool for Hotwire Native Android: instant navigation by keeping several pages alive, each in its own WebView, and loading likely next pages out of sight. See [hotwire-page-pool](https://github.com/hotwire-page-pool/hotwire-page-pool) for what it does and how the site sets it up.
+The page pool for Hotwire Native Android: instant navigation by keeping several pages alive, each in its own WebView, and loading likely next pages out of sight. See [hotwire-page-pool](https://github.com/nicktanda/hotwire-page-pool) for what it does and how the site sets it up.
 
 It depends only on Hotwire Native (`dev.hotwire:core` and `dev.hotwire:navigation-fragments` 1.2.5), and there is nothing to configure in the app: every setting comes from your Rails app's `config/initializers/hotwire_page_pool.rb`, through the pages it serves.
 
@@ -8,7 +8,7 @@ It depends only on Hotwire Native (`dev.hotwire:core` and `dev.hotwire:navigatio
 
 ```groovy
 dependencies {
-    implementation "<group>:hotwire-page-pool-android:0.1.0"
+    implementation "io.github.nicktanda:hotwire-page-pool-android:0.1.0"
 }
 ```
 
