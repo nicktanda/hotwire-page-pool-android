@@ -3,7 +3,7 @@ package hotwirepagepool.decisions
 import hotwirepagepool.PagePoolRules
 
 /**
- * The pages the site says come next, such as the bottom bar's tabs. Each loads once a session, so one that memory took back
+ * The pages the site says come next, such as the tab bar's tabs. Each loads once a session, so one that memory took back
  * doesn't load again and again. One that failed, or whose WebView a tap took before anyone saw it, may load again.
  */
 internal class PagePreloads {
@@ -47,7 +47,7 @@ internal class PagePreloads {
 
     private fun listedAs(url: String): String? = wanted.firstOrNull { samePage(it, url) }
 
-    /** A listed page the site redirected elsewhere still counts, as Roster is to today. */
+    /** A listed page the site redirected elsewhere still counts, as a calendar page is to today's date. */
     fun lists(page: LivePage, today: java.time.LocalDate): Boolean = wanted.any { page.isAt(it, today) }
 
     fun loading(url: String) {

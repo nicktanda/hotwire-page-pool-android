@@ -4,8 +4,8 @@ import android.webkit.WebView
 import android.widget.FrameLayout
 
 /**
- * What the pool tells the rest of the app, which MainActivity passes on to the
- * bottom bar, the spinner and back handling. Keeps the pool from depending on
+ * What the pool tells the rest of the app, which the app passes on to its
+ * tab bar, the spinner and back handling. Keeps the pool from depending on
  * any of them.
  */
 interface PagePoolHost {

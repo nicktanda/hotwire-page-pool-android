@@ -41,7 +41,7 @@ internal class PoolPages(
     val state = PagePoolState(hosts.mainHostId, hosts.slotHostIds).apply {
         capacity = memory.capacity(hosts.allHostIds.size)
         growsThroughSpare = options.keepsSpare
-        // The pages the site lists, such as the bottom bar's tabs, go last when a page has to make way.
+        // The pages the site lists, such as the tab bar's tabs, go last when a page has to make way.
         keptLonger = { hostId -> pageIn(hostId)?.let { preloads.lists(it, today()) } ?: false }
         onUnseenReused = preloads::loadAgain
         isStarted = { webViewReady(it) }

@@ -374,8 +374,8 @@ internal class PoolNavigation(
     }
 
     /**
-     * The page on screen has gone to an address another kept page is already at, as the leave form does when it sends the user
-     * back to Leave. That older copy would be found first next time, so it goes.
+     * The page on screen has gone to an address another kept page is already at, as a form does when it sends the user
+     * back to the list it came from. That older copy would be found first next time, so it goes.
      */
     private fun dropOlderCopyOf(hostId: Int, url: String) {
         if (hostId != state.currentHostId) return

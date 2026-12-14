@@ -31,7 +31,7 @@ class PagePoolLookTest : PagePoolAppTest() {
         val activity = launched().get().also { it.pagePool.mainReportsIn() }
         val pool = activity.pagePool
         pool.onPageChanged(MAIN_NAVIGATOR, overview)
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
@@ -51,7 +51,7 @@ class PagePoolLookTest : PagePoolAppTest() {
         val pool = activity.pagePool
         pool.onPageChanged(MAIN_NAVIGATOR, overview)
         pool.onTyping(MAIN_NAVIGATOR, true)
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
@@ -83,7 +83,7 @@ class PagePoolLookTest : PagePoolAppTest() {
         val activity = launched().get().also { it.pagePool.mainReportsIn() }
         val pool = activity.pagePool
         pool.onPageChanged(MAIN_NAVIGATOR, overview)
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
@@ -145,7 +145,7 @@ class PagePoolLookTest : PagePoolAppTest() {
     fun `a hidden page holding typing stays`() {
         val activity = launched().get().also { it.pagePool.mainReportsIn() }
         val pool = activity.pagePool
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
@@ -153,7 +153,7 @@ class PagePoolLookTest : PagePoolAppTest() {
         pool.onTyping("page-0", true)
         pool.back()
         idle()
-        assertTrue(pool.state.isLive(R.id.hotwire_page_pool_slot_1), "precondition: leave stays hidden, holding typing")
+        assertTrue(pool.state.isLive(R.id.hotwire_page_pool_slot_1), "precondition: inbox stays hidden, holding typing")
 
         pool.onLookChanged(MAIN_NAVIGATOR)
         idle()
@@ -167,13 +167,13 @@ class PagePoolLookTest : PagePoolAppTest() {
         val pool = activity.pagePool
         pool.state.capacity = 4
         pool.memory.read = { memory(lowMemory = false) }
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
         pool.back()
         idle()
-        assertTrue(pool.state.isLive(R.id.hotwire_page_pool_slot_1), "precondition: leave is kept hidden")
+        assertTrue(pool.state.isLive(R.id.hotwire_page_pool_slot_1), "precondition: inbox is kept hidden")
 
         pool.onLookChanged(MAIN_NAVIGATOR)
         idle()

@@ -19,7 +19,7 @@ import org.robolectric.Shadows.shadowOf
 class PagePoolRefreshTest : PagePoolAppTest() {
     @Test
     fun `a page that fails to refresh itself in place keeps what it had, once`() {
-        val pool = onLeaveInASlot().get().pagePool
+        val pool = onInboxInASlot().get().pagePool
 
         pool.onRefreshingInPlace("page-0")
 
@@ -29,17 +29,17 @@ class PagePoolRefreshTest : PagePoolAppTest() {
 
     @Test
     fun `a page that refreshed itself in place goes back to showing its failures`() {
-        val pool = onLeaveInASlot().get().pagePool
+        val pool = onInboxInASlot().get().pagePool
         pool.onRefreshingInPlace("page-0")
 
-        pool.onPageChanged("page-0", leave)
+        pool.onPageChanged("page-0", inbox)
 
         assertFalse(pool.takeFailedRefresh("page-0"))
     }
 
     @Test
     fun `a failure long after a refresh started is a real one, as the refresh was cancelled without a word`() {
-        val pool = onLeaveInASlot().get().pagePool
+        val pool = onInboxInASlot().get().pagePool
         pool.onRefreshingInPlace("page-0")
 
         waitFor(PagePoolRules.REFRESH_FAILURE_WINDOW_MS + 1_000)
@@ -49,10 +49,10 @@ class PagePoolRefreshTest : PagePoolAppTest() {
 
     @Test
     fun `a visit the pool starts in a page ends its refresh, so the visit's failures show`() {
-        val pool = onLeaveInASlot().get().pagePool
+        val pool = onInboxInASlot().get().pagePool
         pool.onRefreshingInPlace("page-0")
 
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
 
         assertFalse(pool.takeFailedRefresh("page-0"))
@@ -60,10 +60,10 @@ class PagePoolRefreshTest : PagePoolAppTest() {
 
     @Test
     fun `a page loaded again from scratch after a deploy, mid-refresh, shows its failure, as nothing is left to keep`() {
-        val pool = onLeaveInASlot().get().pagePool
+        val pool = onInboxInASlot().get().pagePool
         pool.onRefreshingInPlace("page-0")
 
-        pool.onPageInvalidated("page-0", leave)
+        pool.onPageInvalidated("page-0", inbox)
         idle()
 
         assertFalse(pool.takeFailedRefresh("page-0"))
@@ -71,7 +71,7 @@ class PagePoolRefreshTest : PagePoolAppTest() {
 
     @Test
     fun `a page that asks to be loaded again from scratch, mid-refresh, shows its failure, as nothing is left to keep`() {
-        val pool = onLeaveInASlot().get().pagePool
+        val pool = onInboxInASlot().get().pagePool
         pool.onPageLoaded("page-0", "owner-a", keep = true, enabled = true)
         pool.onRefreshingInPlace("page-0")
 
@@ -83,7 +83,7 @@ class PagePoolRefreshTest : PagePoolAppTest() {
 
     @Test
     fun `a refresh another visit overtook no longer keeps the page on a failure, which is the visit's`() {
-        val pool = onLeaveInASlot().get().pagePool
+        val pool = onInboxInASlot().get().pagePool
         pool.onRefreshingInPlace("page-0")
 
         pool.onRefreshEnded("page-0")
@@ -108,7 +108,7 @@ class PagePoolRefreshTest : PagePoolAppTest() {
         val activity = launched().get()
         val pool = activity.pagePool
         pool.mainReportsIn()
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         val recorded = mutableListOf<String>()
         val previous = PagePoolEvents.sink
@@ -130,7 +130,7 @@ class PagePoolRefreshTest : PagePoolAppTest() {
         val pool = activity.pagePool
         val main = checkNotNull(webViewOf(activity, R.id.hotwire_page_pool_main))
         pool.mainReportsIn()
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
 
         pool.reloadPage(MAIN_NAVIGATOR)
@@ -143,7 +143,7 @@ class PagePoolRefreshTest : PagePoolAppTest() {
     fun `only the page on screen can ask to be loaded again`() {
         val activity = launched().get()
         val pool = activity.pagePool
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
@@ -162,7 +162,7 @@ class PagePoolRefreshTest : PagePoolAppTest() {
 
     @Test
     fun `the page on screen asking to be loaded again is loaded afresh in place, keeping what it shows until then`() {
-        val activity = onLeaveInASlot().get()
+        val activity = onInboxInASlot().get()
         val before = activity.webFragmentAt(R.id.hotwire_page_pool_slot_1)
         val webView = checkNotNull(webViewOf(activity, R.id.hotwire_page_pool_slot_1))
         activity.pagePool.onPageLoaded("page-0", "owner-a", keep = true, enabled = true)
@@ -177,11 +177,11 @@ class PagePoolRefreshTest : PagePoolAppTest() {
 
     @Test
     fun `a page the pool moved on to another address is loaded again where it is, not where it was opened`() {
-        val activity = onLeaveInASlot().get()
+        val activity = onInboxInASlot().get()
         val webView = checkNotNull(webViewOf(activity, R.id.hotwire_page_pool_slot_1))
         // The pool moves a WebView to a new page with a visit inside it, which Hotwire never hears of.
-        webView.loadUrl(roster)
-        activity.pagePool.onPageChanged("page-0", roster)
+        webView.loadUrl(calendar)
+        activity.pagePool.onPageChanged("page-0", calendar)
         activity.pagePool.onPageLoaded("page-0", "owner-a", keep = true, enabled = true)
 
         activity.pagePool.reloadPage("page-0")
@@ -189,7 +189,7 @@ class PagePoolRefreshTest : PagePoolAppTest() {
 
         // Hotwire's refresh reloads the WebView, which reloads the address it is on.
         assertEquals(1, shadowOf(webView).reloadInvocations)
-        assertEquals(roster, shadowOf(webView).lastLoadedUrl, "nothing went back to where the page was opened")
+        assertEquals(calendar, shadowOf(webView).lastLoadedUrl, "nothing went back to where the page was opened")
     }
 
     @Test
@@ -208,7 +208,7 @@ class PagePoolRefreshTest : PagePoolAppTest() {
 
     @Test
     fun `with the pool off, as after a fault, the page on screen asking to be loaded again is loaded again, so it catches up`() {
-        val activity = onLeaveInASlot().get()
+        val activity = onInboxInASlot().get()
         val webView = checkNotNull(webViewOf(activity, R.id.hotwire_page_pool_slot_1))
         assertFalse(activity.pagePool.switchedOn, "precondition")
 

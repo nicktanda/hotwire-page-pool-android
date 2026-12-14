@@ -15,7 +15,7 @@ internal class PagePoolMemory(private val context: Context) {
          * RAM can keep alive. Every WebView shares one renderer process, so
          * this follows the device's memory rather than the app's heap. A page
          * out of sight is paused, so 2GB has room for main and the spare, 3GB
-         * for two tabs as well, and more for every bottom bar tab.
+         * for two tabs as well, and more for every tab.
          */
         fun capacityFor(totalMemory: Long, isLowRamDevice: Boolean): Int = when {
             isLowRamDevice || totalMemory <= 2 * GIGABYTE -> 2

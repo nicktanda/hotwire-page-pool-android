@@ -26,10 +26,10 @@ class PagePoolLoadingTest : PagePoolAppTest() {
     fun `a page that fails to load behind comes forward straight away`() {
         val controller = launched()
         val pool = controller.get().pagePool
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
 
-        pool.onLoadFailed("page-0", leave)
+        pool.onLoadFailed("page-0", inbox)
         idle()
 
         assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.currentHostId)
@@ -38,9 +38,9 @@ class PagePoolLoadingTest : PagePoolAppTest() {
 
     @Test
     fun `a late render of an abandoned page in a reused slot does not bring that slot forward`() {
-        val pool = abandonRosterInLeavesSlotForSettings()
+        val pool = abandonCalendarInInboxSlotForSettings()
 
-        pool.onRendered("page-0", roster)
+        pool.onRendered("page-0", calendar)
         idle()
 
         assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.loadingHostId)
@@ -49,10 +49,10 @@ class PagePoolLoadingTest : PagePoolAppTest() {
 
     @Test
     fun `a late render of an abandoned page in a reused slot leaves the new load in place`() {
-        val pool = abandonRosterInLeavesSlotForSettings()
+        val pool = abandonCalendarInInboxSlotForSettings()
 
-        pool.onRendered("page-0", roster)
-        pool.onPageChanged("page-0", roster)
+        pool.onRendered("page-0", calendar)
+        pool.onPageChanged("page-0", calendar)
         idle()
 
         assertEquals(settings, pool.state.urlOf(R.id.hotwire_page_pool_slot_1))
@@ -64,7 +64,7 @@ class PagePoolLoadingTest : PagePoolAppTest() {
         val controller = launched()
         val pool = controller.get().pagePool
         pool.state.capacity = 2
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         val abandoned = checkNotNull(webViewOf(controller.get(), R.id.hotwire_page_pool_slot_1))
 
@@ -76,10 +76,10 @@ class PagePoolLoadingTest : PagePoolAppTest() {
         assertTrue(shadowOf(abandoned).wasDestroyCalled())
     }
 
-    /** Roster loads into the slot Leave was seen in, then is abandoned there for Settings, which loads into the same slot. */
-    private fun abandonRosterInLeavesSlotForSettings(): PagePool {
-        val pool = leaveLeftInASlot().pagePool
-        pool.navigate(roster)
+    /** Calendar loads into the slot Inbox was seen in, then is abandoned there for Settings, which loads into the same slot. */
+    private fun abandonCalendarInInboxSlotForSettings(): PagePool {
+        val pool = inboxLeftInASlot().pagePool
+        pool.navigate(calendar)
         idle()
         pool.navigate(settings)
         idle()
@@ -89,17 +89,17 @@ class PagePoolLoadingTest : PagePoolAppTest() {
 
     @Test
     fun `a failure of the page a reused slot held before leaves the new load behind`() {
-        val pool = leaveLeftInASlot().pagePool
-        pool.navigate(roster)
+        val pool = inboxLeftInASlot().pagePool
+        pool.navigate(calendar)
         idle()
 
-        pool.onLoadFailed("page-0", leave)
+        pool.onLoadFailed("page-0", inbox)
         idle()
 
         assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.loadingHostId)
         assertEquals(R.id.hotwire_page_pool_main, pool.state.currentHostId)
 
-        pool.onLoadFailed("page-0", roster)
+        pool.onLoadFailed("page-0", calendar)
         idle()
 
         assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.currentHostId)
@@ -107,25 +107,25 @@ class PagePoolLoadingTest : PagePoolAppTest() {
 
     @Test
     fun `a failure of the page a reused slot held, after the new load began, asks for the new load again instead of showing an error`() {
-        val (activity, _) = reuseLeavesSlotForRoster()
+        val (activity, _) = reuseInboxSlotForCalendar()
         val pool = activity.pagePool
 
-        pool.onLoadFailed("page-0", leave)
+        pool.onLoadFailed("page-0", inbox)
         idle()
 
         assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.loadingHostId)
         assertEquals(R.id.hotwire_page_pool_main, pool.state.currentHostId)
-        assertEquals(roster, activity.delegate.findNavigatorHost(R.id.hotwire_page_pool_slot_1)?.navigator?.location)
+        assertEquals(calendar, activity.delegate.findNavigatorHost(R.id.hotwire_page_pool_slot_1)?.navigator?.location)
     }
 
     @Test
     fun `the new load is asked for again only once, after which a failure shows`() {
-        val (activity, _) = reuseLeavesSlotForRoster()
+        val (activity, _) = reuseInboxSlotForCalendar()
         val pool = activity.pagePool
-        pool.onLoadFailed("page-0", leave)
+        pool.onLoadFailed("page-0", inbox)
         idle()
 
-        pool.onLoadFailed("page-0", leave)
+        pool.onLoadFailed("page-0", inbox)
         idle()
 
         assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.currentHostId)
@@ -133,10 +133,10 @@ class PagePoolLoadingTest : PagePoolAppTest() {
 
     @Test
     fun `a reused slot reporting it has drawn waits for Turbo to confirm no visit is still under way`() {
-        val (activity, slot) = reuseLeavesSlotForRoster()
+        val (activity, slot) = reuseInboxSlotForCalendar()
         val pool = activity.pagePool
 
-        pool.onRendered("page-0", roster)
+        pool.onRendered("page-0", calendar)
         idle()
         assertEquals(R.id.hotwire_page_pool_main, pool.state.currentHostId)
 
@@ -144,7 +144,7 @@ class PagePoolLoadingTest : PagePoolAppTest() {
         idle()
         assertEquals(R.id.hotwire_page_pool_main, pool.state.currentHostId)
 
-        pool.onRendered("page-0", roster)
+        pool.onRendered("page-0", calendar)
         shadowOf(slot).lastEvaluatedJavascriptCallback.onReceiveValue("true")
         idle()
         assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.currentHostId)
@@ -152,10 +152,10 @@ class PagePoolLoadingTest : PagePoolAppTest() {
 
     @Test
     fun `a reused slot comes forward once its visit completes, whatever its draw reports said`() {
-        val (activity, _) = reuseLeavesSlotForRoster()
+        val (activity, _) = reuseInboxSlotForCalendar()
         val pool = activity.pagePool
 
-        pool.onPageChanged("page-0", roster)
+        pool.onPageChanged("page-0", calendar)
         idle()
 
         assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.currentHostId)
@@ -168,12 +168,12 @@ class PagePoolLoadingTest : PagePoolAppTest() {
         val pool = activity.pagePool
         pool.state.capacity = 2
         pool.onPageChanged(MAIN_NAVIGATOR, overview)
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
 
-        pool.navigate(roster)
+        pool.navigate(calendar)
         idle()
         val main = shadowOf(checkNotNull(webViewOf(activity, R.id.hotwire_page_pool_main)))
         main.lastEvaluatedJavascriptCallback.onReceiveValue("true")
@@ -189,10 +189,10 @@ class PagePoolLoadingTest : PagePoolAppTest() {
     @Test
     fun `a page loading behind comes forward once its fragment reports it has drawn`() {
         val activity = launched().get()
-        activity.pagePool.navigate(leave)
+        activity.pagePool.navigate(inbox)
         idle()
 
-        activity.webFragmentAt(R.id.hotwire_page_pool_slot_1).onVisitRendered(leave)
+        activity.webFragmentAt(R.id.hotwire_page_pool_slot_1).onVisitRendered(inbox)
         idle()
 
         assertEquals(R.id.hotwire_page_pool_slot_1, activity.pagePool.state.currentHostId)
@@ -201,10 +201,10 @@ class PagePoolLoadingTest : PagePoolAppTest() {
     @Test
     fun `a page loading behind comes forward to show its error once its fragment reports the failure`() {
         val activity = launched().get()
-        activity.pagePool.navigate(leave)
+        activity.pagePool.navigate(inbox)
         idle()
 
-        runCatching { activity.webFragmentAt(R.id.hotwire_page_pool_slot_1).onVisitErrorReceived(leave, WebError.HostLookup) }
+        runCatching { activity.webFragmentAt(R.id.hotwire_page_pool_slot_1).onVisitErrorReceived(inbox, WebError.HostLookup) }
         idle()
 
         assertEquals(R.id.hotwire_page_pool_slot_1, activity.pagePool.state.currentHostId)
@@ -214,10 +214,10 @@ class PagePoolLoadingTest : PagePoolAppTest() {
     fun `a page that fails to load comes forward and the host is told, so it can drop chrome showing another page's state`() {
         val activity = launched().get()
         val pool = activity.pagePool
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
 
-        pool.onLoadFailed("page-0", leave)
+        pool.onLoadFailed("page-0", inbox)
 
         assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.currentHostId)
         assertEquals(listOf("page-0"), activity.visitErrors)
@@ -225,11 +225,11 @@ class PagePoolLoadingTest : PagePoolAppTest() {
 
     @Test
     fun `a page loading into a container that held another page waits for it to draw, rather than show the old page`() {
-        val activity = onLeaveInASlot()
+        val activity = onInboxInASlot()
         val pool = activity.get().pagePool
         pool.state.capacity = 2
 
-        pool.navigate(roster)
+        pool.navigate(calendar)
         idle()
         assertTrue(pool.state.loadReusesContainer, "precondition: the pool is full, so main's container is reused")
         waitFor(PagePoolRules.LOAD_TIMEOUT_MS + 1_000)
@@ -240,25 +240,25 @@ class PagePoolLoadingTest : PagePoolAppTest() {
 
     @Test
     fun `a load into a reused container that never draws is asked for natively, so the old page goes and its loading or error shows`() {
-        val activity = onLeaveInASlot()
+        val activity = onInboxInASlot()
         val pool = activity.get().pagePool
         pool.state.capacity = 2
-        pool.navigate(roster)
+        pool.navigate(calendar)
         idle()
         val loading = checkNotNull(pool.state.loadingHostId)
 
         waitFor(PagePoolRules.LOAD_TIMEOUT_MS + PagePoolRules.STALLED_LOAD_GIVE_UP_MS + 1_000)
 
         assertEquals(loading, pool.state.currentHostId)
-        assertEquals(roster, activity.get().navigatorAt(loading).location)
+        assertEquals(calendar, activity.get().navigatorAt(loading).location)
     }
 
     @Test
     fun `a load started just before the app comes back times out once, not twice`() {
-        val activity = onLeaveInASlot()
+        val activity = onInboxInASlot()
         val pool = activity.get().pagePool
         pool.state.capacity = 2
-        pool.navigate(roster)
+        pool.navigate(calendar)
         idle()
         assertTrue(pool.state.loadReusesContainer, "precondition: a load that waits longer once it times out")
         val timedOut = mutableListOf<String>()
@@ -277,15 +277,15 @@ class PagePoolLoadingTest : PagePoolAppTest() {
 
     @Test
     fun `a load into a reused container that has stalled can be asked for again`() {
-        val activity = onLeaveInASlot()
+        val activity = onInboxInASlot()
         val pool = activity.get().pagePool
         pool.state.capacity = 2
-        pool.navigate(roster)
+        pool.navigate(calendar)
         idle()
         val stalledToken = pool.state.loadToken
         waitFor(PagePoolRules.LOAD_TIMEOUT_MS + 1_000)
 
-        pool.navigate(roster)
+        pool.navigate(calendar)
         idle()
 
         assertNotNull(pool.state.loadToken)
@@ -295,7 +295,7 @@ class PagePoolLoadingTest : PagePoolAppTest() {
     @Test
     fun `a page that never reports in comes forward after a while rather than leaving the tap unanswered`() {
         val activity = launched().get()
-        activity.pagePool.navigate(leave)
+        activity.pagePool.navigate(inbox)
         idle()
 
         waitFor(PagePoolRules.LOAD_TIMEOUT_MS)
@@ -308,7 +308,7 @@ class PagePoolLoadingTest : PagePoolAppTest() {
         val waiting = mutableListOf<() -> Unit>()
         val pool = launched().get().pagePool
         pool.frames = FrameWaiter { _, ready -> waiting += ready }
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
 
         pool.settle("page-0")
@@ -324,10 +324,10 @@ class PagePoolLoadingTest : PagePoolAppTest() {
     fun `a page that failed to load comes forward with its error straight away`() {
         val pool = launched().get().pagePool
         pool.frames = FrameWaiter { _, _ -> }
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
 
-        pool.onLoadFailed("page-0", leave)
+        pool.onLoadFailed("page-0", inbox)
         idle()
 
         assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.currentHostId)
@@ -339,7 +339,7 @@ class PagePoolLoadingTest : PagePoolAppTest() {
         val pool = activity.pagePool
         val main = shadowOf(checkNotNull(webViewOf(activity, R.id.hotwire_page_pool_main)))
 
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         assertEquals(PageScripts.leaving(true), main.lastEvaluatedJavascript)
 
@@ -354,12 +354,12 @@ class PagePoolLoadingTest : PagePoolAppTest() {
         val pool = activity.pagePool
         val main = shadowOf(checkNotNull(webViewOf(activity, R.id.hotwire_page_pool_main)))
 
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
 
-        assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.currentHostId, "precondition: leave came forward")
+        assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.currentHostId, "precondition: inbox came forward")
         assertNotEquals(PageScripts.leaving(false), main.lastEvaluatedJavascript)
     }
 
@@ -368,7 +368,7 @@ class PagePoolLoadingTest : PagePoolAppTest() {
         val controller = launched()
         val pool = controller.get().pagePool
         val main = checkNotNull(webViewOf(controller.get(), R.id.hotwire_page_pool_main))
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         controller.pause().stop()
         // Going away clears what the page was told, as it can't be seen.
@@ -377,7 +377,7 @@ class PagePoolLoadingTest : PagePoolAppTest() {
         controller.start()
         idle()
 
-        assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.loadingHostId, "precondition: leave still loads")
+        assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.loadingHostId, "precondition: inbox still loads")
         assertEquals(PageScripts.leaving(true), shadowOf(main).lastEvaluatedJavascript)
     }
 

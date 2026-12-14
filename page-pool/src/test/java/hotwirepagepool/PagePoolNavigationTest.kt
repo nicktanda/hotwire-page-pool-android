@@ -29,10 +29,10 @@ class PagePoolNavigationTest : PagePoolAppTest() {
     fun `a second tap on a page still loading leaves it to finish`() {
         val controller = launched()
         val pool = controller.get().pagePool
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
 
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
 
         assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.loadingHostId)
@@ -43,16 +43,16 @@ class PagePoolNavigationTest : PagePoolAppTest() {
     fun `a new tap while a page loads abandons it for the new one`() {
         val controller = launched()
         val pool = controller.get().pagePool
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
 
-        pool.navigate(roster)
+        pool.navigate(calendar)
         idle()
 
         val loading = pool.state.loadingHostId
         assertNotNull(loading)
-        assertEquals(roster, pool.state.urlOf(loading))
-        assertEquals(listOf(roster), pool.state.stackEntries.drop(1).map { it.url })
+        assertEquals(calendar, pool.state.urlOf(loading))
+        assertEquals(listOf(calendar), pool.state.stackEntries.drop(1).map { it.url })
     }
 
     @Test
@@ -60,10 +60,10 @@ class PagePoolNavigationTest : PagePoolAppTest() {
         val controller = launched()
         val activity = controller.get()
         val pool = activity.pagePool
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
 
-        pool.onRendered("page-0", leave)
+        pool.onRendered("page-0", inbox)
         idle()
 
         assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.currentHostId)
@@ -76,7 +76,7 @@ class PagePoolNavigationTest : PagePoolAppTest() {
         val pool = controller.get().pagePool
         idle()
 
-        controller.get().openFromOutside(leave)
+        controller.get().openFromOutside(inbox)
         idle()
 
         assertNull(pool.state.loadingHostId)
@@ -90,7 +90,7 @@ class PagePoolNavigationTest : PagePoolAppTest() {
         pool.mainReportsIn()
         idle()
 
-        controller.get().openFromOutside(leave)
+        controller.get().openFromOutside(inbox)
         idle()
 
         assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.loadingHostId)
@@ -103,8 +103,8 @@ class PagePoolNavigationTest : PagePoolAppTest() {
         pool.mainReportsIn()
         idle()
 
-        controller.get().openFromOutside("https://other.example.com/app/leave")
-        pool.navigateFresh("https://other.example.com/app/leave")
+        controller.get().openFromOutside("https://other.example.com/app/inbox")
+        pool.navigateFresh("https://other.example.com/app/inbox")
         idle()
 
         assertNull(pool.state.loadingHostId)
@@ -115,7 +115,7 @@ class PagePoolNavigationTest : PagePoolAppTest() {
 
     @Test
     fun `the page on screen is drawn on top, active, and the one the app navigates with`() {
-        val activity = onLeaveInASlot().get()
+        val activity = onInboxInASlot().get()
         val slot = activity.delegate.findNavigatorHost(R.id.hotwire_page_pool_slot_1)
         val main = activity.delegate.findNavigatorHost(R.id.hotwire_page_pool_main)
 
@@ -132,7 +132,7 @@ class PagePoolNavigationTest : PagePoolAppTest() {
     fun `a page loading behind stays visible underneath, so it reports when it has drawn`() {
         val activity = launched().get()
 
-        activity.pagePool.navigate(leave)
+        activity.pagePool.navigate(inbox)
         idle()
 
         assertTrue(activity.container(R.id.hotwire_page_pool_slot_1).isVisible)
@@ -143,7 +143,7 @@ class PagePoolNavigationTest : PagePoolAppTest() {
 
     @Test
     fun `a live page brought back asks itself whether it needs refreshing`() {
-        val activity = onLeaveInASlot().get()
+        val activity = onInboxInASlot().get()
         val mainWebView = checkNotNull(activity.navigatorAt(R.id.hotwire_page_pool_main).session.webView)
 
         activity.pagePool.back()
@@ -159,7 +159,7 @@ class PagePoolNavigationTest : PagePoolAppTest() {
 
         pool.onDataChanged("page-1")
         idle()
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
 
         assertNotNull(pool.state.loadingHostId, "the kept page went, so it loads again")
@@ -171,7 +171,7 @@ class PagePoolNavigationTest : PagePoolAppTest() {
         val activity = threePagesAsOwnerA()
         val pool = activity.pagePool
 
-        pool.navigateFresh(leave)
+        pool.navigateFresh(inbox)
         idle()
 
         assertNotNull(pool.state.loadingHostId, "the kept page went, so it loads again")
@@ -183,7 +183,7 @@ class PagePoolNavigationTest : PagePoolAppTest() {
         val activity = threePagesAsOwnerA()
         val pool = activity.pagePool
 
-        pool.onPageChanged("page-1", leave)
+        pool.onPageChanged("page-1", inbox)
         idle()
 
         assertNull(activity.supportFragmentManager.findFragmentById(R.id.hotwire_page_pool_slot_1))
@@ -199,7 +199,7 @@ class PagePoolNavigationTest : PagePoolAppTest() {
 
         pool.back()
         idle()
-        pool.navigate(roster)
+        pool.navigate(calendar)
         idle()
 
         assertNull(pool.state.loadingHostId, "the kept page is just shown")
@@ -211,10 +211,10 @@ class PagePoolNavigationTest : PagePoolAppTest() {
         val pool = activity.pagePool
         pool.onDataChanged("page-1")
         idle()
-        pool.navigate(roster)
+        pool.navigate(calendar)
         idle()
 
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
 
         assertNull(pool.state.loadingHostId, "the kept page is just shown")
@@ -228,7 +228,7 @@ class PagePoolNavigationTest : PagePoolAppTest() {
 
         pool.onDataChanged("page-0")
         idle()
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
 
         assertNull(pool.state.loadingHostId)
@@ -237,11 +237,11 @@ class PagePoolNavigationTest : PagePoolAppTest() {
 
     @Test
     fun `going to the page on screen abandons a page loading behind, so it does not come forward over it`() {
-        val pool = onLeaveInASlot().get().pagePool
-        pool.navigate(roster)
+        val pool = onInboxInASlot().get().pagePool
+        pool.navigate(calendar)
         idle()
 
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
 
         assertNull(pool.state.loadingHostId)
@@ -257,7 +257,7 @@ class PagePoolNavigationTest : PagePoolAppTest() {
         idle()
         val loading = checkNotNull(pool.state.loadingHostId)
 
-        pool.onRendered(pool.navigatorName(loading), leave)
+        pool.onRendered(pool.navigatorName(loading), inbox)
         idle()
 
         assertEquals(loading, pool.state.currentHostId)
@@ -268,11 +268,11 @@ class PagePoolNavigationTest : PagePoolAppTest() {
     fun `the page loading behind only counts as on screen once it comes forward, and the page it replaced stops counting`() {
         val activity = launched().get()
         val pool = activity.pagePool
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
 
         assertTrue(activity.webFragmentAt(R.id.hotwire_page_pool_main).isOnScreen())
-        assertFalse(activity.webFragmentAt(R.id.hotwire_page_pool_slot_1).isOnScreen(), "leave is still loading behind")
+        assertFalse(activity.webFragmentAt(R.id.hotwire_page_pool_slot_1).isOnScreen(), "inbox is still loading behind")
 
         pool.settle("page-0")
         idle()
@@ -312,7 +312,7 @@ class PagePoolNavigationTest : PagePoolAppTest() {
         val webView = checkNotNull(webViewOf(activity, R.id.hotwire_page_pool_main))
         val mainAt = activity.navigatorAt(R.id.hotwire_page_pool_main).location
 
-        pool.navigate("https://other.example.com/app/leave")
+        pool.navigate("https://other.example.com/app/inbox")
         idle()
 
         assertFalse(shadowOf(webView).lastEvaluatedJavascript.orEmpty().contains("visitLocationWithOptionsAndRestorationIdentifier"))
@@ -328,7 +328,7 @@ class PagePoolNavigationTest : PagePoolAppTest() {
         pool.state.capacity = 1
         pool.mainReportsIn()
         val webView = checkNotNull(webViewOf(activity, R.id.hotwire_page_pool_main))
-        val sameSite = Uri.parse(checkNotNull(webView.url)).buildUpon().path("/app/leave").clearQuery().build().toString()
+        val sameSite = Uri.parse(checkNotNull(webView.url)).buildUpon().path("/app/inbox").clearQuery().build().toString()
 
         pool.navigate(sameSite)
         idle()
@@ -340,7 +340,7 @@ class PagePoolNavigationTest : PagePoolAppTest() {
     fun `TalkBack only reaches the page on screen, not the one loading behind it`() {
         val activity = launched().get()
         val pool = activity.pagePool
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         val loading = checkNotNull(pool.state.loadingHostId)
 
@@ -355,7 +355,7 @@ class PagePoolNavigationTest : PagePoolAppTest() {
         val pool = activity.pagePool
         assertNull(activity.container(R.id.hotwire_page_pool_main).accessibilityPaneTitle, "the first page is announced with the app")
 
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         assertNull(activity.container(R.id.hotwire_page_pool_slot_1).accessibilityPaneTitle, "not while it loads behind")
 

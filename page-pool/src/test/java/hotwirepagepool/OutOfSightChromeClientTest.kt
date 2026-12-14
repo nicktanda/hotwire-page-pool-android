@@ -21,7 +21,7 @@ import org.robolectric.RobolectricTestRunner
 /** Dialogs, permission prompts and pickers only come from the page the person is using, while the pool is on. */
 @RunWith(RobolectricTestRunner::class)
 class OutOfSightChromeClientTest {
-    private val leave = "https://app.example.com/app/leave"
+    private val inbox = "https://app.example.com/app/inbox"
 
     private lateinit var fragment: PagePoolWebFragment
     private lateinit var pool: PagePool
@@ -85,9 +85,9 @@ class OutOfSightChromeClientTest {
         val confirm = mockk<JsResult>(relaxUnitFun = true)
         val prompt = mockk<JsPromptResult>(relaxUnitFun = true)
 
-        assertTrue(client.onJsAlert(mockk(), leave, "Saved", alert))
-        assertTrue(client.onJsConfirm(mockk(), leave, "Sure?", confirm))
-        assertTrue(client.onJsPrompt(mockk(), leave, "Name?", "", prompt))
+        assertTrue(client.onJsAlert(mockk(), inbox, "Saved", alert))
+        assertTrue(client.onJsConfirm(mockk(), inbox, "Sure?", confirm))
+        assertTrue(client.onJsPrompt(mockk(), inbox, "Name?", "", prompt))
 
         verify { alert.cancel() }
         verify { confirm.cancel() }
@@ -99,7 +99,7 @@ class OutOfSightChromeClientTest {
         outOfSight()
         val result = mockk<JsResult>(relaxUnitFun = true)
 
-        assertTrue(client.onJsBeforeUnload(mockk(), leave, "Leave page?", result))
+        assertTrue(client.onJsBeforeUnload(mockk(), inbox, "Leave page?", result))
 
         verify { result.confirm() }
         verify(exactly = 0) { result.cancel() }
@@ -144,7 +144,7 @@ class OutOfSightChromeClientTest {
         val alert = mockk<JsResult>(relaxUnitFun = true)
         val picked = mockk<ValueCallback<Array<Uri>>>(relaxUnitFun = true)
 
-        assertTrue(client.onJsAlert(mockk(), "https://app.example.com/app/clock_in", "Saved", alert))
+        assertTrue(client.onJsAlert(mockk(), "https://app.example.com/app/forms/new", "Saved", alert))
         assertTrue(client.onShowFileChooser(mockk<WebView>(), picked, imagePicker()))
 
         verify { alert.cancel() }

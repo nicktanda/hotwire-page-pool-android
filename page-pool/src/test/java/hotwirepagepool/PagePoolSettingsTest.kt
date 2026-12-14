@@ -26,12 +26,12 @@ class PagePoolSettingsTest {
         PagePoolSettings.trustOriginOf("https://app.example.com/app/home?locale=en")
 
         assertTrue(PagePoolSettings.isAppUrl("https://app.example.com/anywhere"))
-        assertTrue(PagePoolSettings.isAppUrl("https://APP.example.com/app/leave"), "hosts are compared ignoring case")
-        assertFalse(PagePoolSettings.isAppUrl("http://app.example.com/app/leave"), "another scheme")
-        assertFalse(PagePoolSettings.isAppUrl("https://app.example.com:8443/app/leave"), "another port")
-        assertFalse(PagePoolSettings.isAppUrl("https://other.example.com/app/leave"), "another host")
-        assertFalse(PagePoolSettings.isAppUrl("https://app.example.com.evil.com/app/leave"), "only looks like the app's host")
-        assertFalse(PagePoolSettings.isAppUrl("https://app.example.com@evil.com/app/leave"), "the app's host as user info")
+        assertTrue(PagePoolSettings.isAppUrl("https://APP.example.com/app/inbox"), "hosts are compared ignoring case")
+        assertFalse(PagePoolSettings.isAppUrl("http://app.example.com/app/inbox"), "another scheme")
+        assertFalse(PagePoolSettings.isAppUrl("https://app.example.com:8443/app/inbox"), "another port")
+        assertFalse(PagePoolSettings.isAppUrl("https://other.example.com/app/inbox"), "another host")
+        assertFalse(PagePoolSettings.isAppUrl("https://app.example.com.evil.com/app/inbox"), "only looks like the app's host")
+        assertFalse(PagePoolSettings.isAppUrl("https://app.example.com@evil.com/app/inbox"), "the app's host as user info")
         assertEquals(setOf("https://app.example.com"), PagePoolSettings.originRules)
     }
 
@@ -39,9 +39,9 @@ class PagePoolSettingsTest {
     fun `a start location with a port trusts only that port`() {
         PagePoolSettings.trustOriginOf("http://10.0.2.2:3000/app/home")
 
-        assertTrue(PagePoolSettings.isAppUrl("http://10.0.2.2:3000/app/leave"))
-        assertFalse(PagePoolSettings.isAppUrl("http://10.0.2.2/app/leave"))
-        assertFalse(PagePoolSettings.isAppUrl("http://10.0.2.2:3001/app/leave"))
+        assertTrue(PagePoolSettings.isAppUrl("http://10.0.2.2:3000/app/inbox"))
+        assertFalse(PagePoolSettings.isAppUrl("http://10.0.2.2/app/inbox"))
+        assertFalse(PagePoolSettings.isAppUrl("http://10.0.2.2:3001/app/inbox"))
         assertEquals(setOf("http://10.0.2.2:3000"), PagePoolSettings.originRules)
     }
 
@@ -101,14 +101,14 @@ class PagePoolSettingsTest {
 
     @Test
     fun `only paths under the site's scope are in scope, and nothing is until the site sends one`() {
-        assertFalse(PagePoolSettings.isInScope("/app/leave"))
+        assertFalse(PagePoolSettings.isInScope("/app/inbox"))
 
         TestPagePoolActivity.configureSite()
 
-        assertTrue(PagePoolSettings.isInScope("/app/leave"))
+        assertTrue(PagePoolSettings.isInScope("/app/inbox"))
         assertFalse(PagePoolSettings.isInScope("/admin/dashboard"))
         assertFalse(PagePoolSettings.isInScope("/application"))
-        assertFalse(PagePoolSettings.isInScope("//evil.example.com/app/leave"))
+        assertFalse(PagePoolSettings.isInScope("//evil.example.com/app/inbox"))
     }
 
     @Test

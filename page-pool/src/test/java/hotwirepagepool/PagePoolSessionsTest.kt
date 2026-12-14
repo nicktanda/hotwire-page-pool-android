@@ -19,7 +19,7 @@ class PagePoolSessionsTest : PagePoolAppTest() {
     fun `a session change reported by a hidden page that is not loading changes nothing`() {
         val controller = launched()
         val pool = controller.get().pagePool
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
 
         pool.onSessionChanged("page-3")
@@ -32,7 +32,7 @@ class PagePoolSessionsTest : PagePoolAppTest() {
     fun `a session change from the page on screen drops the page loading behind`() {
         val controller = launched()
         val pool = controller.get().pagePool
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
 
         pool.onSessionChanged(MAIN_NAVIGATOR)
@@ -48,18 +48,18 @@ class PagePoolSessionsTest : PagePoolAppTest() {
         val controller = launched()
         val activity = controller.get()
         val pool = activity.pagePool
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
 
-        pool.signIn(roster)
+        pool.signIn(calendar)
         idle()
 
         assertEquals(R.id.hotwire_page_pool_main, pool.state.currentHostId)
         assertNull(activity.supportFragmentManager.findFragmentById(R.id.hotwire_page_pool_slot_1))
         assertFalse(pool.state.canGoBack)
-        assertEquals(roster, activity.delegate.findNavigatorHost(R.id.hotwire_page_pool_main)?.navigator?.location)
+        assertEquals(calendar, activity.delegate.findNavigatorHost(R.id.hotwire_page_pool_main)?.navigator?.location)
     }
 
     @Test
@@ -67,7 +67,7 @@ class PagePoolSessionsTest : PagePoolAppTest() {
         val controller = launched()
         val activity = controller.get()
         val pool = activity.pagePool
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
@@ -85,7 +85,7 @@ class PagePoolSessionsTest : PagePoolAppTest() {
 
     @Test
     fun `signing in through the page leaves only main, at the address the new session starts from`() {
-        val controller = onLeaveInASlot()
+        val controller = onInboxInASlot()
         val activity = controller.get()
 
         activity.pagePool.signIn(TestPagePoolActivity.signInWithTokenUrl("new-token"))
@@ -102,10 +102,10 @@ class PagePoolSessionsTest : PagePoolAppTest() {
         val controller = launched()
         val activity = controller.get()
         val pool = activity.pagePool
-        pool.signIn(roster)
+        pool.signIn(calendar)
         idle()
-        pool.onPageChanged(MAIN_NAVIGATOR, roster)
-        pool.navigate(leave)
+        pool.onPageChanged(MAIN_NAVIGATOR, calendar)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
@@ -124,10 +124,10 @@ class PagePoolSessionsTest : PagePoolAppTest() {
         val controller = launched()
         val activity = controller.get()
         val pool = activity.pagePool
-        pool.signIn(roster)
+        pool.signIn(calendar)
         idle()
-        pool.onPageChanged(MAIN_NAVIGATOR, roster)
-        pool.navigate(leave)
+        pool.onPageChanged(MAIN_NAVIGATOR, calendar)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
@@ -155,7 +155,7 @@ class PagePoolSessionsTest : PagePoolAppTest() {
         val activity = launched().get()
         val pool = activity.pagePool
         pool.mainReportsIn()
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
@@ -172,7 +172,7 @@ class PagePoolSessionsTest : PagePoolAppTest() {
         val activity = launched().get()
         val pool = activity.pagePool
         pool.mainReportsIn()
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
@@ -234,7 +234,7 @@ class PagePoolSessionsTest : PagePoolAppTest() {
         val pool = activity.pagePool
         pool.onPageLoaded("page-1", "owner-b", keep = true, enabled = true)
         idle()
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
@@ -251,9 +251,9 @@ class PagePoolSessionsTest : PagePoolAppTest() {
         val activity = launched().get()
         val pool = activity.pagePool
         pool.mainReportsIn()
-        pool.signIn(roster)
+        pool.signIn(calendar)
         idle()
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
@@ -270,14 +270,14 @@ class PagePoolSessionsTest : PagePoolAppTest() {
         val activity = controller.get()
         controller.pause().stop()
 
-        activity.pagePool.signIn(roster)
+        activity.pagePool.signIn(calendar)
         idle()
         assertEquals(activity.initialUrl(), activity.navigatorAt(R.id.hotwire_page_pool_main).location)
 
         controller.start()
         idle()
 
-        assertEquals(roster, activity.navigatorAt(R.id.hotwire_page_pool_main).location)
+        assertEquals(calendar, activity.navigatorAt(R.id.hotwire_page_pool_main).location)
     }
 
     @Test
@@ -285,7 +285,7 @@ class PagePoolSessionsTest : PagePoolAppTest() {
         val activity = launched().get()
         val pool = activity.pagePool
         pool.mainReportsIn()
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
 
         pool.onPageLoaded("page-0", "owner-a", keep = true, enabled = false)

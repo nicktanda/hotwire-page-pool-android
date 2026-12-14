@@ -46,7 +46,7 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
     @Test
     fun `recreating the activity while a page loads behind restores cleanly, leaving that load behind`() {
         val controller = launched()
-        controller.get().pagePool.navigate(leave)
+        controller.get().pagePool.navigate(inbox)
         idle()
         assertNotNull(controller.get().pagePool.state.loadingHostId)
 
@@ -64,11 +64,11 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
         val controller = launched()
         val pool = controller.get().pagePool
         pool.mainReportsIn()
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
-        pool.onPageChanged("page-0", roster)
+        pool.onPageChanged("page-0", calendar)
 
         val saved = Bundle()
         controller.saveInstanceState(saved)
@@ -76,7 +76,7 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
         idle()
 
         val configuration = restored.get().navigatorConfigurations().first { it.navigatorHostId == R.id.hotwire_page_pool_slot_1 }
-        assertEquals(roster, configuration.startLocation)
+        assertEquals(calendar, configuration.startLocation)
         assertEquals(R.id.hotwire_page_pool_slot_1, restored.get().pagePool.state.currentHostId)
         assertRegistered(restored.get(), R.id.hotwire_page_pool_slot_1)
     }
@@ -86,7 +86,7 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
         val controller = launched()
         val pool = controller.get().pagePool
         pool.mainReportsIn()
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
@@ -104,7 +104,7 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
     @Test
     fun `a slot the pool no longer tracks is cleared after a restore`() {
         val controller = launched()
-        controller.get().pagePool.navigate(leave)
+        controller.get().pagePool.navigate(inbox)
         idle()
 
         val saved = Bundle()
@@ -163,7 +163,7 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
 
     @Test
     fun `a magic link while the pool is on drops every page from the old session`() {
-        val controller = onLeaveInASlot()
+        val controller = onInboxInASlot()
         val pool = controller.get().pagePool
         pool.onPageLoaded("page-0", "owner-a", keep = true, enabled = true)
 
@@ -186,11 +186,11 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
 
         // Android starts the app, then hands over the notification's intent.
         controller.start()
-        controller.get().openFromOutside(leave)
+        controller.get().openFromOutside(inbox)
         waitFor(PagePoolRules.RETURN_CHECK_DELAY_MS)
 
         assertFalse(shadowOf(mainWebView).lastEvaluatedJavascript.orEmpty().contains("__pagePoolShown"))
-        assertEquals(leave, pool.state.stackEntries.last().url, "the notification's page is on its way")
+        assertEquals(inbox, pool.state.stackEntries.last().url, "the notification's page is on its way")
     }
 
     @Test
@@ -253,7 +253,7 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
     fun `fragment changes while the app is stopped do not crash`() {
         val controller = launched()
         val pool = controller.get().pagePool
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         controller.pause().stop()
 
@@ -267,7 +267,7 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
     @Test
     fun `a renderer that dies under the page is noticed by the page Hotwire brings in, and main is rebuilt`() {
         val activity = launched().get()
-        activity.pagePool.navigate(leave)
+        activity.pagePool.navigate(inbox)
         idle()
         val webView = checkNotNull(webViewOf(activity, R.id.hotwire_page_pool_main))
         val recorded = mutableListOf<String>()
@@ -297,7 +297,7 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
     fun `main comes back with a registered navigator after the renderer is lost`() {
         val controller = launched()
         val activity = controller.get()
-        activity.pagePool.navigate(leave)
+        activity.pagePool.navigate(inbox)
         idle()
 
         activity.pagePool.onRendererLost()
@@ -312,7 +312,7 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
     fun `after the renderer is lost main is rebuilt once, on a new page at the address it was showing`() {
         val activity = launched().get()
         val pool = activity.pagePool
-        pool.onPageChanged(MAIN_NAVIGATOR, leave)
+        pool.onPageChanged(MAIN_NAVIGATOR, inbox)
         val before = activity.supportFragmentManager.findFragmentById(R.id.hotwire_page_pool_main)
 
         pool.onRendererLost()
@@ -323,7 +323,7 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
         assertNotNull(after)
         assertNotSame(before, after)
         assertEquals(1, activity.supportFragmentManager.fragments.count { it.id == R.id.hotwire_page_pool_main })
-        assertEquals(leave, activity.navigatorAt(R.id.hotwire_page_pool_main).location)
+        assertEquals(inbox, activity.navigatorAt(R.id.hotwire_page_pool_main).location)
     }
 
     @Test
@@ -332,21 +332,21 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
         val pool = controller.get().pagePool
         pool.mainReportsIn()
         pool.state.capacity = 3
-        pool.navigate(roster)
+        pool.navigate(calendar)
         idle()
-        pool.onRendered("page-0", "$roster/2026-10-14")
+        pool.onRendered("page-0", "$calendar/2026-10-14")
         idle()
 
         val saved = Bundle()
         controller.saveInstanceState(saved)
         val restored = restoredFrom(saved).get().pagePool
         idle()
-        restored.navigate(leave)
+        restored.navigate(inbox)
         idle()
         restored.settle("page-1")
         idle()
 
-        restored.navigate(roster)
+        restored.navigate(calendar)
         idle()
 
         assertNull(restored.state.loadingHostId, "the restored page is just shown")
@@ -362,16 +362,16 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
         val previous = PagePoolEvents.sink
         PagePoolEvents.sink = { recorded += it }
         try {
-            pool.mainRestarts.restartAt(leave)
-            pool.mainRestarts.restartAt(roster)
+            pool.mainRestarts.restartAt(inbox)
+            pool.mainRestarts.restartAt(calendar)
             controller.start().resume()
             idle()
         } finally {
             PagePoolEvents.sink = previous
         }
 
-        assertEquals(listOf("main restarted url=$roster"), recorded.filter { it.startsWith("main restarted") })
-        assertEquals(roster, controller.get().navigatorAt(R.id.hotwire_page_pool_main).location)
+        assertEquals(listOf("main restarted url=$calendar"), recorded.filter { it.startsWith("main restarted") })
+        assertEquals(calendar, controller.get().navigatorAt(R.id.hotwire_page_pool_main).location)
     }
 
     @Test
@@ -379,7 +379,7 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
         val controller = launched()
         val pool = controller.get().pagePool
         val start = controller.get().navigatorAt(R.id.hotwire_page_pool_main).location
-        pool.onPageChanged(MAIN_NAVIGATOR, roster)
+        pool.onPageChanged(MAIN_NAVIGATOR, calendar)
         assertFalse(pool.switchedOn, "precondition")
 
         val saved = Bundle()
@@ -396,7 +396,7 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
         val controller = launched()
         val pool = controller.get().pagePool
         pool.mainReportsIn()
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
@@ -417,10 +417,10 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
 
     @Test
     fun `recreating the activity twice before a page reports in keeps the way back behind main`() {
-        val controller = onLeaveInASlot()
+        val controller = onInboxInASlot()
         val pool = controller.get().pagePool
         pool.mainReportsIn()
-        // Every page went blank, so main is rebuilt at leave with the page behind it still there to go back to.
+        // Every page went blank, so main is rebuilt at inbox with the page behind it still there to go back to.
         pool.onRendererLost()
         idle()
         assertEquals(R.id.hotwire_page_pool_main, pool.state.currentHostId, "precondition")
@@ -443,14 +443,14 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
         val controller = launched()
         val pool = controller.get().pagePool
         pool.mainReportsIn()
-        pool.onPageChanged(MAIN_NAVIGATOR, roster)
+        pool.onPageChanged(MAIN_NAVIGATOR, calendar)
 
         val first = Bundle()
         controller.saveInstanceState(first)
         val once = restoredFrom(first)
         idle()
-        // Main's page loads at roster again and says the pool is off.
-        once.get().pagePool.onPageChanged(MAIN_NAVIGATOR, roster)
+        // Main's page loads at calendar again and says the pool is off.
+        once.get().pagePool.onPageChanged(MAIN_NAVIGATOR, calendar)
         once.get().pagePool.onPageLoaded(MAIN_NAVIGATOR, "owner-a", keep = true, enabled = false)
         idle()
         val second = Bundle()
@@ -465,7 +465,7 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
         val controller = launched()
         val pool = controller.get().pagePool
         pool.mainReportsIn()
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
@@ -488,11 +488,11 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
         val pool = controller.get().pagePool
         pool.mainReportsIn()
         pool.state.capacity = 3
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
-        pool.navigate(roster)
+        pool.navigate(calendar)
         idle()
         pool.settle("page-1")
         idle()
@@ -506,7 +506,7 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
         assertEquals(stack, restored.state.stackEntries.map { it.url })
         assertTrue(restored.state.canGoBack)
         assertTrue(restored.back())
-        assertEquals(leave, restored.state.stackEntries.last().url)
+        assertEquals(inbox, restored.state.stackEntries.last().url)
     }
 
     @Test
@@ -556,7 +556,7 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
         controller.pause().stop()
         pool.signIn(signIn)
         idle()
-        pool.onPageChanged(MAIN_NAVIGATOR, leave)
+        pool.onPageChanged(MAIN_NAVIGATOR, inbox)
 
         val saved = Bundle()
         controller.saveInstanceState(saved)
@@ -568,15 +568,15 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
 
     @Test
     fun `after the renderer is lost on a page in a slot, main is rebuilt at that page, keeping the way back`() {
-        val controller = onLeaveInASlot()
+        val controller = onInboxInASlot()
         val pool = controller.get().pagePool
 
         pool.onRendererLost()
         idle()
 
-        assertEquals(leave, controller.get().navigatorAt(R.id.hotwire_page_pool_main).location)
+        assertEquals(inbox, controller.get().navigatorAt(R.id.hotwire_page_pool_main).location)
         assertEquals(R.id.hotwire_page_pool_main, pool.state.currentHostId)
-        assertTrue(pool.state.canGoBack, "the page behind leave is still there to go back to")
+        assertTrue(pool.state.canGoBack, "the page behind inbox is still there to go back to")
         assertTrue(pool.back())
         idle()
         assertNotNull(pool.state.loadingHostId, "and loads again, as its WebView went with the renderer")
@@ -587,11 +587,11 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
         val controller = launched()
         val pool = controller.get().pagePool
         pool.state.capacity = 3
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
-        pool.navigate(roster)
+        pool.navigate(calendar)
         idle()
         pool.settle("page-1")
         idle()
@@ -616,7 +616,7 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
     @Test
     fun `destroying the activity destroys every page's WebView, so the old activity can be freed`() {
         val controller = launched()
-        controller.get().pagePool.navigate(leave)
+        controller.get().pagePool.navigate(inbox)
         idle()
         controller.get().pagePool.settle("page-0")
         idle()
@@ -656,7 +656,7 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
     @Test
     fun `destroying the activity lets go of each screen the Hotwire bridge held, so the old activity can be freed`() = withABridgeComponent {
         val controller = launched()
-        controller.get().pagePool.navigate(leave)
+        controller.get().pagePool.navigate(inbox)
         idle()
         controller.get().pagePool.settle("page-0")
         idle()
@@ -671,7 +671,7 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
 
     @Test
     fun `a renderer lost while the app is away rebuilds main once the app is back`() {
-        val controller = onLeaveInASlot()
+        val controller = onInboxInASlot()
         val activity = controller.get()
         controller.pause().stop()
         val before = activity.supportFragmentManager.findFragmentById(R.id.hotwire_page_pool_main)
@@ -683,12 +683,12 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
         controller.start()
         idle()
         assertNotSame(before, activity.supportFragmentManager.findFragmentById(R.id.hotwire_page_pool_main))
-        assertEquals(leave, activity.navigatorAt(R.id.hotwire_page_pool_main).location)
+        assertEquals(inbox, activity.navigatorAt(R.id.hotwire_page_pool_main).location)
     }
 
     @Test
     fun `the renderer reported lost again while the app is away still rebuilds main at the page that was on screen`() {
-        val controller = onLeaveInASlot()
+        val controller = onInboxInASlot()
         val activity = controller.get()
         controller.pause().stop()
         val before = activity.supportFragmentManager.findFragmentById(R.id.hotwire_page_pool_main)
@@ -703,24 +703,24 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
 
         assertNotSame(before, activity.supportFragmentManager.findFragmentById(R.id.hotwire_page_pool_main))
         assertEquals(1, activity.supportFragmentManager.fragments.count { it.id == R.id.hotwire_page_pool_main }, "main is rebuilt once")
-        assertEquals(leave, activity.navigatorAt(R.id.hotwire_page_pool_main).location, "not the start page")
-        assertTrue(activity.pagePool.state.canGoBack, "the page behind leave is still there to go back to")
+        assertEquals(inbox, activity.navigatorAt(R.id.hotwire_page_pool_main).location, "not the start page")
+        assertTrue(activity.pagePool.state.canGoBack, "the page behind inbox is still there to go back to")
     }
 
     @Test
     fun `once main has been rebuilt after the renderer was lost, the renderer going again is recovered from too`() {
-        val controller = onLeaveInASlot()
+        val controller = onInboxInASlot()
         val activity = controller.get()
         activity.pagePool.onRendererLost()
         idle()
         val rebuilt = activity.supportFragmentManager.findFragmentById(R.id.hotwire_page_pool_main)
-        activity.pagePool.onPageChanged(MAIN_NAVIGATOR, leave)
+        activity.pagePool.onPageChanged(MAIN_NAVIGATOR, inbox)
 
         activity.pagePool.onRendererLost()
         idle()
 
         assertNotSame(rebuilt, activity.supportFragmentManager.findFragmentById(R.id.hotwire_page_pool_main))
-        assertEquals(leave, activity.navigatorAt(R.id.hotwire_page_pool_main).location)
+        assertEquals(inbox, activity.navigatorAt(R.id.hotwire_page_pool_main).location)
     }
 
     /** A WebView that remembers whether it was last told to run or to pause. */
@@ -732,7 +732,7 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
         try {
             val controller = launched()
             val pool = controller.get().pagePool
-            pool.navigate(leave)
+            pool.navigate(inbox)
             idle()
             val loading = webViewOf(controller.get(), R.id.hotwire_page_pool_slot_1) as TrackedWebView
             controller.pause().stop()
@@ -755,7 +755,7 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
         val controller = launched()
         val pool = controller.get().pagePool
         pool.mainReportsIn()
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         val recorded = mutableListOf<String>()
         val previous = PagePoolEvents.sink
@@ -802,7 +802,7 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
         waitFor(PagePoolRules.QUIET_AFTER_MS)
         pool.onPageChanged("page-0", TestPagePoolActivity.spareUrl())
         waitFor(PagePoolRules.QUIET_AFTER_MS)
-        assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.hiddenHostAt(roster), "precondition: roster loads ahead in what was the spare")
+        assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.hiddenHostAt(calendar), "precondition: calendar loads ahead in what was the spare")
         assertNull(pool.state.warmHostId, "precondition")
         controller.pause().stop()
         waitFor(PagePoolRules.RETURN_CHECK_AFTER_MS)
@@ -811,7 +811,7 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
         PagePoolEvents.sink = { recorded += it }
         try {
             controller.start()
-            pool.onPageChanged("page-0", roster)
+            pool.onPageChanged("page-0", calendar)
             idle()
             assertNull(pool.state.warmHostId, "not before the check")
             waitFor(PagePoolRules.RETURN_CHECK_DELAY_MS)
@@ -829,7 +829,7 @@ class PagePoolLifecycleTest : PagePoolAppTest() {
         val controller = launched()
         val pool = controller.get().pagePool
         pool.mainReportsIn()
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()

@@ -84,7 +84,7 @@ class PagePoolPageScriptsTest : PagePoolAppTest() {
     @Test
     fun `every WebView gets its own token`() {
         launchedAddingScripts { activity, added ->
-            activity.pagePool.navigate(leave)
+            activity.pagePool.navigate(inbox)
             idle()
             val main = tokenIn(checkNotNull(added[webViewOf(activity, R.id.hotwire_page_pool_main)])[0])
             val slot = tokenIn(checkNotNull(added[webViewOf(activity, R.id.hotwire_page_pool_slot_1)])[0])
@@ -106,7 +106,7 @@ class PagePoolPageScriptsTest : PagePoolAppTest() {
 
             controller.pause().stop().destroy()
 
-            assertFalse(pool.navigate(token, roster))
+            assertFalse(pool.navigate(token, calendar))
             pool.pageLoaded(token, "owner-a", true, false)
             idle()
             assertTrue(faults.isEmpty(), "$faults")
@@ -117,7 +117,7 @@ class PagePoolPageScriptsTest : PagePoolAppTest() {
     @Test
     fun `the page loading behind may have the location and camera as it loads, but shows no dialog until it is on screen`() {
         val activity = launched().get()
-        activity.pagePool.navigate(leave)
+        activity.pagePool.navigate(inbox)
         idle()
         val loading = activity.webFragmentAt(R.id.hotwire_page_pool_slot_1)
         val onScreen = activity.webFragmentAt(R.id.hotwire_page_pool_main)

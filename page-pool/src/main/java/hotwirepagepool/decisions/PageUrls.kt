@@ -12,7 +12,7 @@ internal fun samePage(left: String?, right: String?): Boolean {
     return pageKey(left) == pageKey(right)
 }
 
-/** Whether [url] is [address] or a page under it on the same site, as `/timesheets/me/2026-10-28` is under `/timesheets/me`. */
+/** Whether [url] is [address] or a page under it on the same site, as `/hours/me/2026-10-28` is under `/hours/me`. */
 internal fun isUnder(url: String, address: String?): Boolean {
     val base = Uri.parse(address ?: return false)
     val page = Uri.parse(url)

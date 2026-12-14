@@ -5,7 +5,7 @@ import java.time.LocalDate
 /**
  * A page the pool is keeping alive, in the container [hostId].
  *
- * Some pages redirect as soon as they open: the Roster tab opens the roster
+ * Some pages redirect as soon as they open: a calendar tab opens the calendar
  * and lands on this week's address. So that tapping the tab again finds this
  * page, it also counts as being at the address it was opened for, [openedFor],
  * until the user moves it somewhere other than where it landed, [landedOn].

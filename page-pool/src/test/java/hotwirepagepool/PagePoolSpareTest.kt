@@ -45,9 +45,9 @@ class PagePoolSpareTest : PagePoolAppTest() {
     @Test
     fun `a slow page loading into the spare comes forward at the timeout, as the spare only showed an empty page`() {
         val pool = withSpare().pagePool
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
-        assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.loadingHostId, "precondition: leave loads into the spare")
+        assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.loadingHostId, "precondition: inbox loads into the spare")
 
         waitFor(PagePoolRules.LOAD_TIMEOUT_MS + 1_000)
 
@@ -71,25 +71,25 @@ class PagePoolSpareTest : PagePoolAppTest() {
     fun `a page loading behind keeps running as it lands, and is paused once it's out of sight again`() = withTrackedWebViews {
         val activity = withSpare()
         val pool = activity.pagePool
-        val leaveView = webViewOf(activity, R.id.hotwire_page_pool_slot_1) as TrackedWebView
+        val inboxView = webViewOf(activity, R.id.hotwire_page_pool_slot_1) as TrackedWebView
 
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
-        pool.onPageChanged("page-0", leave)
+        pool.onPageChanged("page-0", inbox)
         idle()
-        assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.currentHostId, "precondition: leave came forward")
-        assertTrue(leaveView.running)
+        assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.currentHostId, "precondition: inbox came forward")
+        assertTrue(inboxView.running)
 
         assertTrue(pool.back())
         idle()
-        assertFalse(leaveView.running)
+        assertFalse(inboxView.running)
     }
 
     @Test
     fun `back that abandons a load into a page already seen starts a spare again`() {
         val activity = withSpare()
         val pool = activity.pagePool
-        activity.openThroughSpare(leave, "page-0")
+        activity.openThroughSpare(inbox, "page-0")
         assertTrue(pool.back())
         idle()
         val failed = checkNotNull(pool.state.warmHostId)
@@ -97,9 +97,9 @@ class PagePoolSpareTest : PagePoolAppTest() {
         idle()
         assertNull(pool.state.warmHostId, "precondition: the spare failed and is held back")
 
-        pool.navigate(roster)
+        pool.navigate(calendar)
         idle()
-        assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.loadingHostId, "precondition: roster reuses hidden Leave")
+        assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.loadingHostId, "precondition: calendar reuses hidden Inbox")
         assertTrue(pool.back())
         later()
 
@@ -109,10 +109,10 @@ class PagePoolSpareTest : PagePoolAppTest() {
     @Test
     fun `the next spare starts as soon as the spare's page comes forward, so a quick tap has the most time to find it`() {
         val pool = withSpare().pagePool
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
 
-        pool.onPageChanged("page-0", leave)
+        pool.onPageChanged("page-0", inbox)
         idle()
 
         assertEquals(R.id.hotwire_page_pool_slot_2, pool.state.warmHostId)
@@ -122,10 +122,10 @@ class PagePoolSpareTest : PagePoolAppTest() {
     fun `a spare still starting is passed over, so the tap reuses a page that has started rather than wait`() {
         val activity = withSpare()
         val pool = activity.pagePool
-        activity.openThroughSpare(leave, "page-0")
+        activity.openThroughSpare(inbox, "page-0")
         pool.webViewReady = { it != pool.state.warmHostId }
 
-        pool.navigate(roster)
+        pool.navigate(calendar)
         idle()
 
         assertEquals(R.id.hotwire_page_pool_main, pool.state.loadingHostId, "main has started, the new spare hasn't")
@@ -136,24 +136,24 @@ class PagePoolSpareTest : PagePoolAppTest() {
     fun `on a full pool, no page is let go for a spare, and the next new page reuses the one seen longest ago`() {
         val activity = withSpare(capacity = 3)
         val pool = activity.pagePool
-        activity.openThroughSpare(leave, "page-0")
-        activity.openThroughSpare(roster, "page-1")
+        activity.openThroughSpare(inbox, "page-0")
+        activity.openThroughSpare(calendar, "page-1")
 
         assertNull(pool.state.warmHostId, "the spare only takes a free container")
-        assertNotNull(pool.state.hiddenHostAt(leave), "leave is still kept")
+        assertNotNull(pool.state.hiddenHostAt(inbox), "inbox is still kept")
 
         pool.navigate(settings)
         idle()
 
         assertEquals(R.id.hotwire_page_pool_main, pool.state.loadingHostId, "main, the hidden page seen longest ago, gives its WebView")
-        assertNotNull(pool.state.hiddenHostAt(leave), "leave is still kept")
+        assertNotNull(pool.state.hiddenHostAt(inbox), "inbox is still kept")
     }
 
     @Test
     fun `with a spare already waiting, a page coming forward lets no other page go`() {
         val activity = withSpare(capacity = 3)
         val pool = activity.pagePool
-        activity.openThroughSpare(leave, "page-0")
+        activity.openThroughSpare(inbox, "page-0")
         val warm = pool.state.warmHostId
 
         pool.back()
@@ -161,14 +161,14 @@ class PagePoolSpareTest : PagePoolAppTest() {
         later()
 
         assertEquals(warm, pool.state.warmHostId)
-        assertNotNull(pool.state.hiddenHostAt(leave), "leave is still kept")
+        assertNotNull(pool.state.hiddenHostAt(inbox), "inbox is still kept")
     }
 
     @Test
     fun `a pool of two keeps no spare once both its pages are used, since neither can be let go`() {
         val activity = withSpare(capacity = 2)
         val pool = activity.pagePool
-        activity.openThroughSpare(leave, "page-0")
+        activity.openThroughSpare(inbox, "page-0")
 
         assertNull(pool.state.warmHostId)
         assertTrue(pool.state.isLive(R.id.hotwire_page_pool_main))
@@ -234,10 +234,10 @@ class PagePoolSpareTest : PagePoolAppTest() {
         val pool = activity.pagePool
         pool.onPageSettled(MAIN_NAVIGATOR, true)
         later()
-        activity.openThroughSpare(leave, "page-0")
+        activity.openThroughSpare(inbox, "page-0")
         pool.onPageSettled("page-0", true)
         later()
-        val warm = checkNotNull(pool.state.warmHostId) { "precondition: a spare started on Leave" }
+        val warm = checkNotNull(pool.state.warmHostId) { "precondition: a spare started on Inbox" }
         pool.onLoadFailed(pool.navigatorName(warm), spare)
         idle()
 
@@ -266,7 +266,7 @@ class PagePoolSpareTest : PagePoolAppTest() {
         val pool = activity.pagePool
         val spareFragment = activity.supportFragmentManager.findFragmentById(R.id.hotwire_page_pool_slot_1)
 
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
 
         assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.loadingHostId)
@@ -281,9 +281,9 @@ class PagePoolSpareTest : PagePoolAppTest() {
     fun `once the spare's page comes forward, another spare starts`() {
         val activity = withSpare()
         val pool = activity.pagePool
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
-        pool.onPageChanged("page-0", leave)
+        pool.onPageChanged("page-0", inbox)
         idle()
 
         later()
@@ -300,7 +300,7 @@ class PagePoolSpareTest : PagePoolAppTest() {
         pool.memory.read = { memory(lowMemory = false) }
         // With no spare yet, a tap would visit within main, so this one opens a WebView to load behind.
         pool.state.growsThroughSpare = false
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
 
         pool.mainReportsIn()
@@ -337,9 +337,9 @@ class PagePoolSpareTest : PagePoolAppTest() {
         val activity = withSpare()
         val pool = activity.pagePool
         pool.onPageChanged(MAIN_NAVIGATOR, overview)
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
-        pool.onPageChanged("page-0", leave)
+        pool.onPageChanged("page-0", inbox)
         idle()
         later()
 
@@ -358,9 +358,9 @@ class PagePoolSpareTest : PagePoolAppTest() {
         val pool = activity.pagePool
 
         pool.memory.read = { memory(lowMemory = true) }
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
-        pool.onPageChanged("page-0", leave)
+        pool.onPageChanged("page-0", inbox)
         idle()
         later()
 
@@ -428,11 +428,11 @@ class PagePoolSpareTest : PagePoolAppTest() {
         return lines
     }
 
-    /** The person visits Leave within the page on screen, which finishes loading. */
+    /** The person visits Inbox within the page on screen, which finishes loading. */
     private fun PagePool.movesOnWithinThePageOnScreen() {
-        navigate(leave)
+        navigate(inbox)
         idle()
-        onPageChanged(MAIN_NAVIGATOR, leave)
+        onPageChanged(MAIN_NAVIGATOR, inbox)
         onPageSettled(MAIN_NAVIGATOR, true)
         later()
     }
@@ -530,7 +530,7 @@ class PagePoolSpareTest : PagePoolAppTest() {
         idle()
 
         // With no spare, the tap visits within the page on screen, whose Turbo turns the visit down.
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         shadowOf(checkNotNull(webViewOf(activity, R.id.hotwire_page_pool_main))).lastEvaluatedJavascriptCallback.onReceiveValue("false")
         idle()

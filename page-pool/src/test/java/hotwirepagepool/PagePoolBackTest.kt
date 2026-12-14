@@ -21,7 +21,7 @@ private val PAGE_CALL_TOKEN = PageCallToken(PAGE_TOKEN)
 class PagePoolBackTest : PagePoolAppTest() {
     @Test
     fun `pressing back on a page in a slot goes back to the page before it`() {
-        val controller = onLeaveInASlot()
+        val controller = onInboxInASlot()
         val activity = controller.get()
         assertTrue(activity.onBackPressedDispatcher.hasEnabledCallbacks())
 
@@ -33,7 +33,7 @@ class PagePoolBackTest : PagePoolAppTest() {
 
     @Test
     fun `the page's own back arrow goes back through the pool when there is a page behind`() {
-        val controller = onLeaveInASlot()
+        val controller = onInboxInASlot()
         val activity = controller.get()
         activity.pagePool.onPageLoaded("page-0", "owner-a", keep = true, enabled = true)
 
@@ -53,7 +53,7 @@ class PagePoolBackTest : PagePoolAppTest() {
 
     @Test
     fun `the page's own back arrow is told there is a page behind a page in a slot`() {
-        val activity = onLeaveInASlot().get()
+        val activity = onInboxInASlot().get()
         activity.pagePool.onPageLoaded("page-0", "owner-a", keep = true, enabled = true)
 
         assertEquals(PagePoolInterface.BACK_TO_PAGE, PagePoolInterface("page-0", PAGE_CALL_TOKEN) { activity.pagePool }.canGoBack(PAGE_TOKEN))
@@ -78,7 +78,7 @@ class PagePoolBackTest : PagePoolAppTest() {
         val pool = launched().get().pagePool
         pool.onPageLoaded(MAIN_NAVIGATOR, "owner-a", keep = true, enabled = true)
         pool.onPageChanged(MAIN_NAVIGATOR, overview)
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
 
         assertEquals(PagePoolInterface.BACK_TO_PAGE, PagePoolInterface(MAIN_NAVIGATOR, PAGE_CALL_TOKEN) { pool }.canGoBack(PAGE_TOKEN))
@@ -88,7 +88,7 @@ class PagePoolBackTest : PagePoolAppTest() {
     fun `going to the page on screen while another loads behind leaves nothing to go back to`() {
         val pool = launched().get().pagePool
         pool.onPageChanged(MAIN_NAVIGATOR, overview)
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         assertTrue(pool.canGoBackFromAnyThread(), "back would abandon the load")
 
@@ -101,12 +101,12 @@ class PagePoolBackTest : PagePoolAppTest() {
 
     @Test
     fun `after the app comes back from the background, back still steps through the page's own history first`() {
-        val controller = onLeaveInASlot()
+        val controller = onInboxInASlot()
         val activity = controller.get()
         activity.pagePool.onPageLoaded("page-0", "owner-a", keep = true, enabled = true)
         val webView = checkNotNull(webViewOf(activity, R.id.hotwire_page_pool_slot_1))
-        shadowOf(webView).pushEntryToHistory("$leave?week=1")
-        shadowOf(webView).pushEntryToHistory("$leave?week=2")
+        shadowOf(webView).pushEntryToHistory("$inbox?week=1")
+        shadowOf(webView).pushEntryToHistory("$inbox?week=2")
 
         controller.pause().stop()
         controller.start().resume()
@@ -121,7 +121,7 @@ class PagePoolBackTest : PagePoolAppTest() {
     @Test
     fun `back from the page with a page loading behind abandons the load and stays`() {
         val pool = launched().get().pagePool
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
 
         pool.backFrom(MAIN_NAVIGATOR)
@@ -133,7 +133,7 @@ class PagePoolBackTest : PagePoolAppTest() {
 
     @Test
     fun `back from the page with a page behind goes back to it`() {
-        val pool = onLeaveInASlot().get().pagePool
+        val pool = onInboxInASlot().get().pagePool
 
         pool.backFrom("page-0")
         idle()

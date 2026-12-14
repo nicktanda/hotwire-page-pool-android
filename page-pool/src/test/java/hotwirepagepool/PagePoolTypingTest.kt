@@ -20,7 +20,7 @@ class PagePoolTypingTest : PagePoolAppTest() {
     fun `a page loaded again from scratch no longer holds the typing its old page did`() {
         val activity = launched().get()
         val pool = activity.pagePool
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
@@ -39,14 +39,14 @@ class PagePoolTypingTest : PagePoolAppTest() {
     fun `a page loaded again from scratch after a deploy no longer holds the typing its old page did`() {
         val activity = launched().get()
         val pool = activity.pagePool
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
         pool.onPageLoaded("page-0", "owner-a", keep = false, enabled = true)
         pool.onTyping("page-0", true)
 
-        pool.onPageInvalidated("page-0", leave)
+        pool.onPageInvalidated("page-0", inbox)
         idle()
         pool.back()
         idle()
@@ -58,7 +58,7 @@ class PagePoolTypingTest : PagePoolAppTest() {
     fun `a page not to be kept that holds typing stays once the user leaves it`() {
         val activity = launched().get()
         val pool = activity.pagePool
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
@@ -80,7 +80,7 @@ class PagePoolTypingTest : PagePoolAppTest() {
         pool.navigate(settings)
         idle()
 
-        assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.loadingHostId, "main holds typing, so leave's container is reused instead")
+        assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.loadingHostId, "main holds typing, so inbox's container is reused instead")
     }
 
     @Test
@@ -88,11 +88,11 @@ class PagePoolTypingTest : PagePoolAppTest() {
         val controller = launched()
         val pool = controller.get().pagePool
         pool.state.capacity = 4
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
-        pool.navigate(roster)
+        pool.navigate(calendar)
         idle()
         pool.settle("page-1")
         idle()
@@ -127,7 +127,7 @@ class PagePoolTypingTest : PagePoolAppTest() {
         val pool = activity.pagePool
         pool.onTyping("page-0", true)
 
-        pool.onPageChanged("page-1", leave)
+        pool.onPageChanged("page-1", inbox)
         idle()
 
         assertTrue(pool.state.isLive(R.id.hotwire_page_pool_slot_1))

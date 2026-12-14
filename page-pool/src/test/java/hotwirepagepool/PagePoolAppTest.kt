@@ -23,8 +23,8 @@ import org.robolectric.android.controller.ActivityController
 /** Runs the pool in a launched TestPagePoolActivity under Robolectric. Each subclass tests one part of what the pool does. */
 abstract class PagePoolAppTest {
     protected val overview = "https://app.example.com/app/overview"
-    protected val leave = "https://app.example.com/app/leave"
-    protected val roster = "https://app.example.com/app/schedules/me"
+    protected val inbox = "https://app.example.com/app/inbox"
+    protected val calendar = "https://app.example.com/app/schedules/me"
     protected val settings = "https://app.example.com/app/settings"
 
     /** Where PagePoolEvents sent its lines before the test, put back after it so no test's catcher outlives it. */
@@ -161,25 +161,25 @@ abstract class PagePoolAppTest {
         it.lowMemory = lowMemory
     }
 
-    /** Launches the app with Leave open in the first slot, on screen. */
-    protected fun onLeaveInASlot(): ActivityController<TestPagePoolActivity> = launched().also { controller ->
-        controller.get().pagePool.navigate(leave)
+    /** Launches the app with Inbox open in the first slot, on screen. */
+    protected fun onInboxInASlot(): ActivityController<TestPagePoolActivity> = launched().also { controller ->
+        controller.get().pagePool.navigate(inbox)
         idle()
         controller.get().pagePool.settle("page-0")
         idle()
     }
 
-    /** Launches the app with Overview, Leave and Roster alive, all from owner-a's session, and Roster on screen. */
+    /** Launches the app with Overview, Inbox and Calendar alive, all from owner-a's session, and Calendar on screen. */
     protected fun threePagesAsOwnerA(): TestPagePoolActivity {
         val activity = launched().get()
         val pool = activity.pagePool
         pool.state.capacity = 3
         pool.mainReportsIn()
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
-        pool.navigate(roster)
+        pool.navigate(calendar)
         idle()
         pool.settle("page-1")
         idle()
@@ -187,25 +187,25 @@ abstract class PagePoolAppTest {
     }
 
     /**
-     * With room for two pages: Leave is seen in the first slot and
-     * left, then Roster loads into that container while it still shows Leave,
+     * With room for two pages: Inbox is seen in the first slot and
+     * left, then Calendar loads into that container while it still shows Inbox,
      * and its visit there has started.
      */
-    protected fun reuseLeavesSlotForRoster(): Pair<TestPagePoolActivity, WebView> {
-        val activity = leaveLeftInASlot()
-        activity.pagePool.navigate(roster)
+    protected fun reuseInboxSlotForCalendar(): Pair<TestPagePoolActivity, WebView> {
+        val activity = inboxLeftInASlot()
+        activity.pagePool.navigate(calendar)
         idle()
         val slot = checkNotNull(webViewOf(activity, R.id.hotwire_page_pool_slot_1))
         shadowOf(slot).lastEvaluatedJavascriptCallback.onReceiveValue("true")
         return activity to slot
     }
 
-    /** With room for two pages: Leave is seen in the first slot, then the user goes back to main. */
-    protected fun leaveLeftInASlot(): TestPagePoolActivity {
+    /** With room for two pages: Inbox is seen in the first slot, then the user goes back to main. */
+    protected fun inboxLeftInASlot(): TestPagePoolActivity {
         val activity = launched().get()
         val pool = activity.pagePool
         pool.state.capacity = 2
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()

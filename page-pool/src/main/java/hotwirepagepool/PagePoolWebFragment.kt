@@ -120,7 +120,7 @@ open class PagePoolWebFragment : HotwireWebFragment() {
         PAGE_SCRIPTS.mapNotNull(::readAsset).forEach { WebViewCompat.addDocumentStartJavaScript(webView, it, origins) }
     }
 
-    /** Steps back within the page's own history, as through a roster's weeks, before the pool takes back to the page behind. */
+    /** Steps back within the page's own history, as through a calendar's weeks, before the pool takes back to the page behind. */
     private inner class InPageBack : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
             val webView = navigator.session.webView

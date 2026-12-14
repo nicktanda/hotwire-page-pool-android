@@ -90,8 +90,8 @@ class PagePoolActivityTest : PagePoolAppTest() {
 
         launched()
 
-        assertTrue(PagePoolSettings.isAppUrl("https://app.example.com/app/leave"))
-        assertFalse(PagePoolSettings.isAppUrl("https://other.example.com/app/leave"))
+        assertTrue(PagePoolSettings.isAppUrl("https://app.example.com/app/inbox"))
+        assertFalse(PagePoolSettings.isAppUrl("https://other.example.com/app/inbox"))
         assertEquals(PagePoolWebFragment::class, Hotwire.defaultFragmentDestination)
     }
 
@@ -101,7 +101,7 @@ class PagePoolActivityTest : PagePoolAppTest() {
         activity.pagePool.mainReportsIn()
         idle()
 
-        activity.openFromOutside("https://other.example.com/app/leave")
+        activity.openFromOutside("https://other.example.com/app/inbox")
         idle()
 
         assertEquals(R.id.hotwire_page_pool_main, activity.pagePool.state.currentHostId)
@@ -115,7 +115,7 @@ class PagePoolActivityTest : PagePoolAppTest() {
         activity.pagePool.mainReportsIn()
         idle()
 
-        activity.openFromOutside(leave)
+        activity.openFromOutside(inbox)
         idle()
 
         assertEquals(R.id.hotwire_page_pool_slot_1, activity.pagePool.state.loadingHostId)

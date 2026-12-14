@@ -100,21 +100,21 @@ class PagePoolInterfaceTest {
     fun `the page on screen hands its visits to the pool`() {
         val controls = FakeControls()
 
-        assertTrue(PagePoolInterface("main", PAGE_CALL_TOKEN) { controls }.navigate(PAGE_TOKEN, "https://app.example.com/app/leave"))
+        assertTrue(PagePoolInterface("main", PAGE_CALL_TOKEN) { controls }.navigate(PAGE_TOKEN, "https://app.example.com/app/inbox"))
         idle()
 
-        assertEquals(listOf("https://app.example.com/app/leave"), controls.navigated)
+        assertEquals(listOf("https://app.example.com/app/inbox"), controls.navigated)
     }
 
     @Test
     fun `a visit to a site the app does not belong to is left to the page`() {
         val controls = FakeControls()
 
-        assertFalse(PagePoolInterface("main", PAGE_CALL_TOKEN) { controls }.navigate(PAGE_TOKEN, "https://evil.example.com/app/leave"))
+        assertFalse(PagePoolInterface("main", PAGE_CALL_TOKEN) { controls }.navigate(PAGE_TOKEN, "https://evil.example.com/app/inbox"))
         assertFalse(
             PagePoolInterface("main", PAGE_CALL_TOKEN) {
                 controls
-            }.navigate(PAGE_TOKEN, "http://app.example.com/app/leave"),
+            }.navigate(PAGE_TOKEN, "http://app.example.com/app/inbox"),
             "nor one that isn't https"
         )
         idle()
@@ -126,7 +126,7 @@ class PagePoolInterfaceTest {
     fun `a page out of sight keeps its own visits, so it cannot move what is on screen`() {
         val controls = FakeControls(current = "page-0")
 
-        assertFalse(PagePoolInterface("main", PAGE_CALL_TOKEN) { controls }.navigate(PAGE_TOKEN, "https://app.example.com/app/leave"))
+        assertFalse(PagePoolInterface("main", PAGE_CALL_TOKEN) { controls }.navigate(PAGE_TOKEN, "https://app.example.com/app/inbox"))
         idle()
 
         assertTrue(controls.navigated.isEmpty())
@@ -250,12 +250,12 @@ class PagePoolInterfaceTest {
         val controls = FakeControls(current = "main")
         val pagePool = PagePoolInterface("main", PAGE_CALL_TOKEN) { controls }
 
-        assertTrue(pagePool.navigate(PAGE_TOKEN, "https://app.example.com/app/leave"))
+        assertTrue(pagePool.navigate(PAGE_TOKEN, "https://app.example.com/app/inbox"))
         controls.current = "page-0"
         controls.replacedByLoad = "main"
         idle()
 
-        assertEquals(listOf("https://app.example.com/app/leave"), controls.navigated)
+        assertEquals(listOf("https://app.example.com/app/inbox"), controls.navigated)
     }
 
     @Test
@@ -263,10 +263,10 @@ class PagePoolInterfaceTest {
         val controls = FakeControls(current = "page-0")
         controls.replacedByLoad = "main"
 
-        assertTrue(PagePoolInterface("main", PAGE_CALL_TOKEN) { controls }.navigate(PAGE_TOKEN, "https://app.example.com/app/leave"))
+        assertTrue(PagePoolInterface("main", PAGE_CALL_TOKEN) { controls }.navigate(PAGE_TOKEN, "https://app.example.com/app/inbox"))
         idle()
 
-        assertEquals(listOf("https://app.example.com/app/leave"), controls.navigated)
+        assertEquals(listOf("https://app.example.com/app/inbox"), controls.navigated)
     }
 
     @Test
@@ -367,7 +367,7 @@ class PagePoolInterfaceTest {
         val previous = PagePoolEvents.sink
         PagePoolEvents.sink = { recorded += it }
         try {
-            assertTrue(pagePool.navigate(PAGE_TOKEN, "https://app.example.com/app/leave"))
+            assertTrue(pagePool.navigate(PAGE_TOKEN, "https://app.example.com/app/inbox"))
             controls.current = "page-0"
             idle()
         } finally {
@@ -375,7 +375,7 @@ class PagePoolInterfaceTest {
         }
 
         assertTrue(controls.navigated.isEmpty())
-        assertEquals(listOf("visit dropped, its page left the screen page=main url=https://app.example.com/app/leave"), recorded)
+        assertEquals(listOf("visit dropped, its page left the screen page=main url=https://app.example.com/app/inbox"), recorded)
     }
 
     @Test
@@ -385,7 +385,7 @@ class PagePoolInterfaceTest {
         controls.switchedOn = false
         val pagePool = PagePoolInterface("main", PAGE_CALL_TOKEN) { controls }
 
-        assertFalse(pagePool.navigate(PAGE_TOKEN, "https://app.example.com/app/leave"))
+        assertFalse(pagePool.navigate(PAGE_TOKEN, "https://app.example.com/app/inbox"))
         assertFalse(pagePool.back(PAGE_TOKEN))
         assertFalse(pagePool.cancelLoad(PAGE_TOKEN))
         idle()
@@ -399,10 +399,10 @@ class PagePoolInterfaceTest {
         val controls = FakeControls()
         val bridge = PagePoolInterface("main", PAGE_CALL_TOKEN) { controls }
 
-        bridge.preload(PAGE_TOKEN, "/app/overview /app/leave")
+        bridge.preload(PAGE_TOKEN, "/app/overview /app/inbox")
         idle()
 
-        assertEquals(listOf("main" to "/app/overview /app/leave"), controls.preloadLists)
+        assertEquals(listOf("main" to "/app/overview /app/inbox"), controls.preloadLists)
     }
 
     @Test
@@ -411,11 +411,11 @@ class PagePoolInterfaceTest {
         val bridge = PagePoolInterface("main", PAGE_CALL_TOKEN) { controls }
 
         // The page reports itself loaded, then lists its pages, before the main thread has handled either.
-        bridge.preload(PAGE_TOKEN, "/app/leave")
+        bridge.preload(PAGE_TOKEN, "/app/inbox")
         controls.switchedOn = true
         idle()
 
-        assertEquals(listOf("main" to "/app/leave"), controls.preloadLists)
+        assertEquals(listOf("main" to "/app/inbox"), controls.preloadLists)
     }
 
     @Test
@@ -423,7 +423,7 @@ class PagePoolInterfaceTest {
         val controls = FakeControls().apply { switchedOn = false }
         val bridge = PagePoolInterface("main", PAGE_CALL_TOKEN) { controls }
 
-        bridge.preload(PAGE_TOKEN, "/app/leave")
+        bridge.preload(PAGE_TOKEN, "/app/inbox")
         idle()
 
         assertEquals(emptyList(), controls.preloadLists)
@@ -445,7 +445,7 @@ class PagePoolInterfaceTest {
         val controls = FakeControls()
         val pagePool = PagePoolInterface("main", PAGE_CALL_TOKEN) { controls }
 
-        pagePool.preload("guessed", "/app/leave")
+        pagePool.preload("guessed", "/app/inbox")
         idle()
 
         assertEquals(emptyList(), controls.preloadLists)
@@ -469,14 +469,14 @@ class PagePoolInterfaceTest {
         val controls = FakeControls()
         val pagePool = PagePoolInterface("page-0", PAGE_CALL_TOKEN) { controls }
 
-        assertTrue(pagePool.pageInvalidated(PAGE_TOKEN, "https://app.example.com/app/leave"))
-        assertFalse(pagePool.pageInvalidated("guessed", "https://app.example.com/app/leave"))
-        assertFalse(pagePool.pageInvalidated(PAGE_TOKEN, "https://evil.example.com/app/leave"))
+        assertTrue(pagePool.pageInvalidated(PAGE_TOKEN, "https://app.example.com/app/inbox"))
+        assertFalse(pagePool.pageInvalidated("guessed", "https://app.example.com/app/inbox"))
+        assertFalse(pagePool.pageInvalidated(PAGE_TOKEN, "https://evil.example.com/app/inbox"))
         controls.switchedOn = false
-        assertFalse(pagePool.pageInvalidated(PAGE_TOKEN, "https://app.example.com/app/leave"), "left to Hotwire with the pool off")
+        assertFalse(pagePool.pageInvalidated(PAGE_TOKEN, "https://app.example.com/app/inbox"), "left to Hotwire with the pool off")
         idle()
 
-        assertEquals(listOf("page-0" to "https://app.example.com/app/leave"), controls.invalidated)
+        assertEquals(listOf("page-0" to "https://app.example.com/app/inbox"), controls.invalidated)
     }
 
     @Test
@@ -503,7 +503,7 @@ class PagePoolInterfaceTest {
         calls.forEach { call ->
             val args = call.parameterTypes.drop(
                 1
-            ).map<Class<*>, Any> { type -> if (type == Boolean::class.javaPrimitiveType) true else "https://app.example.com/app/leave" }
+            ).map<Class<*>, Any> { type -> if (type == Boolean::class.javaPrimitiveType) true else "https://app.example.com/app/inbox" }
             call.invoke(app, "not-the-token", *args.toTypedArray())
             assertEquals(0, asked, "${call.name} reached the pool without the page's token")
         }

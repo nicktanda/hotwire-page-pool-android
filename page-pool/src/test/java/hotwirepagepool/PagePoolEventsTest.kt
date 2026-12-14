@@ -21,7 +21,7 @@ class PagePoolEventsTest : PagePoolAppTest() {
         PagePoolEvents.sink = { recorded += it }
         try {
             val pool = launched().get().pagePool
-            pool.navigate(leave)
+            pool.navigate(inbox)
             idle()
             pool.settle("page-0")
             idle()
@@ -41,12 +41,12 @@ class PagePoolEventsTest : PagePoolAppTest() {
         val previous = PagePoolEvents.sink
         PagePoolEvents.sink = { recorded += it }
         try {
-            PagePoolEvents.record("page loaded", "url" to "https://app.example.com/app/leave?token=abc#top")
+            PagePoolEvents.record("page loaded", "url" to "https://app.example.com/app/inbox?token=abc#top")
         } finally {
             PagePoolEvents.sink = previous
         }
 
-        assertEquals(listOf("page loaded url=https://app.example.com/app/leave"), recorded)
+        assertEquals(listOf("page loaded url=https://app.example.com/app/inbox"), recorded)
     }
 
     @Test
@@ -110,14 +110,14 @@ class PagePoolEventsTest : PagePoolAppTest() {
         val previous = PagePoolEvents.problems
         PagePoolEvents.problems = { kind, line, error -> problems += Triple(kind, line, error) }
         try {
-            PagePoolEvents.record("page loaded", "page" to "page-0", "url" to "https://app.example.com/app/leave?token=secret")
-            PagePoolEvents.fallback("load timed out", "page" to "page-0", "url" to "https://app.example.com/app/leave?token=secret")
+            PagePoolEvents.record("page loaded", "page" to "page-0", "url" to "https://app.example.com/app/inbox?token=secret")
+            PagePoolEvents.fallback("load timed out", "page" to "page-0", "url" to "https://app.example.com/app/inbox?token=secret")
             val bug = IllegalStateException("a bug")
             PagePoolEvents.fault("pool switched off after a fault", bug, "current" to "main")
 
             assertEquals(
                 listOf<Triple<PagePoolEvents.Kind, String, Throwable?>>(
-                    Triple(PagePoolEvents.Kind.FALLBACK, "load timed out page=page-0 url=https://app.example.com/app/leave", null),
+                    Triple(PagePoolEvents.Kind.FALLBACK, "load timed out page=page-0 url=https://app.example.com/app/inbox", null),
                     Triple(PagePoolEvents.Kind.FAULT, "pool switched off after a fault current=main", bug)
                 ),
                 problems,

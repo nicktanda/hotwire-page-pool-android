@@ -42,8 +42,8 @@ class PagePoolFaultsTest : PagePoolAppTest() {
 
         expectOneFault()
         assertFalse(pool.switchedOn)
-        assertEquals(onScreen, pool.state.currentHostId, "still on Roster")
-        assertEquals(roster, pool.state.urlOf(onScreen))
+        assertEquals(onScreen, pool.state.currentHostId, "still on Calendar")
+        assertEquals(calendar, pool.state.urlOf(onScreen))
         assertFalse(pool.canGoBackFromAnyThread(), "back is the page's own again")
         assertEquals(listOf(onScreen, R.id.hotwire_page_pool_main).sorted(), pool.state.livePages.map { it.hostId }.sorted())
         assertTrue(activity.container(onScreen).isShown)
@@ -70,7 +70,7 @@ class PagePoolFaultsTest : PagePoolAppTest() {
     fun `after a fault, the pool stays off through the activity being recreated, as for dark mode or a font size change`() {
         val controller = launched()
         val pool = poolOnWithRoom(controller).pagePool
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.breaks()
         pool.settle("page-0")
@@ -110,7 +110,7 @@ class PagePoolFaultsTest : PagePoolAppTest() {
         val activity = launched().get()
         val pool = activity.pagePool
         pool.mainReportsIn()
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.breaks()
 
@@ -132,10 +132,10 @@ class PagePoolFaultsTest : PagePoolAppTest() {
         assertTrue(pool.switchedOn)
         assertTrue(pool.isCurrent(MAIN_NAVIGATOR))
 
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         assertTrue(pool.hasPendingLoad())
-        assertTrue(pool.isCurrent(MAIN_NAVIGATOR), "main stays on screen while Leave loads behind")
+        assertTrue(pool.isCurrent(MAIN_NAVIGATOR), "main stays on screen while Inbox loads behind")
 
         pool.settle("page-0")
         idle()

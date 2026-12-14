@@ -72,7 +72,7 @@ internal class PageContainers(
     private fun webViewIn(hostId: Int): WebView? = hosts.webViewFor(hostId)
         ?: (hostFragment(hostId) as? NavigatorHost)?.let { host -> runCatching { host.navigator.session.webView }.getOrNull() }
 
-    /** Lets only the page on screen be resumed, so only it answers bottom bar taps, sets the page spacer and handles back. */
+    /** Lets only the page on screen be resumed, so only it answers tab bar taps, sets the page spacer and handles back. */
     fun capLifecycles(currentHostId: Int) {
         commit {
             hosts.allHostIds.forEach { hostId ->

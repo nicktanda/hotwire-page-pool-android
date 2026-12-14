@@ -19,7 +19,7 @@ class PagePoolKeptPagesTest : PagePoolAppTest() {
     fun `a page that asks not to be kept is dropped once the user leaves it`() {
         val activity = launched().get()
         val pool = activity.pagePool
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
@@ -35,7 +35,7 @@ class PagePoolKeptPagesTest : PagePoolAppTest() {
     fun `a page that may be kept stays alive once the user leaves it`() {
         val activity = launched().get()
         val pool = activity.pagePool
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
@@ -53,14 +53,14 @@ class PagePoolKeptPagesTest : PagePoolAppTest() {
         val pool = activity.pagePool
         pool.state.capacity = 2
         pool.mainReportsIn()
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
         pool.onPageLoaded("page-0", "owner-a", keep = false, enabled = true)
         val mainBefore = pool.state.urlOf(R.id.hotwire_page_pool_main)
 
-        pool.navigate(roster)
+        pool.navigate(calendar)
         idle()
 
         assertEquals(R.id.hotwire_page_pool_slot_1, pool.state.currentHostId)
@@ -72,7 +72,7 @@ class PagePoolKeptPagesTest : PagePoolAppTest() {
     fun `a page reused for one that may be kept is no longer dropped when left`() {
         val activity = launched().get()
         val pool = activity.pagePool
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
@@ -91,7 +91,7 @@ class PagePoolKeptPagesTest : PagePoolAppTest() {
         val pool = activity.pagePool
         pool.onPageLoaded(MAIN_NAVIGATOR, "owner-a", keep = false, enabled = true)
 
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
@@ -103,7 +103,7 @@ class PagePoolKeptPagesTest : PagePoolAppTest() {
     fun `a report from a page already dropped is ignored`() {
         val activity = launched().get()
         val pool = activity.pagePool
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
@@ -113,7 +113,7 @@ class PagePoolKeptPagesTest : PagePoolAppTest() {
         idle()
 
         pool.onPageLoaded("page-0", "owner-a", keep = false, enabled = true)
-        pool.navigate(roster)
+        pool.navigate(calendar)
         idle()
         pool.settle("page-0")
         idle()
@@ -128,11 +128,11 @@ class PagePoolKeptPagesTest : PagePoolAppTest() {
         val controller = launched()
         val pool = controller.get().pagePool
         pool.state.capacity = 4
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
-        pool.navigate(roster)
+        pool.navigate(calendar)
         idle()
         pool.settle("page-1")
         idle()
@@ -152,12 +152,12 @@ class PagePoolKeptPagesTest : PagePoolAppTest() {
         val pool = controller.get().pagePool
         pool.state.capacity = 4
         pool.memory.read = { memory(lowMemory = false) }
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         pool.settle("page-0")
         idle()
 
-        pool.navigate(roster)
+        pool.navigate(calendar)
         idle()
 
         assertNotNull(controller.get().supportFragmentManager.findFragmentById(R.id.hotwire_page_pool_main))

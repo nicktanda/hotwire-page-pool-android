@@ -81,25 +81,25 @@ class PagePoolTogetherTest : PagePoolAppTest() {
     fun `a page through the spare comes forward once it's ready, and the next spare waits until it has finished loading`() {
         val activity = onHomeWithSpare()
         val pool = activity.pagePool
-        val leaveHost = activity.tapAndLeaveLoading(leave)
+        val inboxHost = activity.tapAndLeaveLoading(inbox)
 
-        pool.onPageChanged(pool.navigatorName(leaveHost), leave)
+        pool.onPageChanged(pool.navigatorName(inboxHost), inbox)
         idle()
         settleDown()
 
-        activity.assertAtRest(leave)
-        assertNull(pool.state.warmHostId, "Leave is still loading, so the next spare waits")
+        activity.assertAtRest(inbox)
+        assertNull(pool.state.warmHostId, "Inbox is still loading, so the next spare waits")
 
         pool.onPageSettled(pool.navigatorName(pool.state.currentHostId), true)
         waitFor(1_000)
 
-        assertNotNull(pool.state.warmHostId, "Leave has finished loading, so the next spare starts")
+        assertNotNull(pool.state.warmHostId, "Inbox has finished loading, so the next spare starts")
     }
 
     @Test
     fun `back while a page is loading behind cancels it, leaving the page on screen alone`() {
         val activity = onHomeWithSpare()
-        val leaveHost = activity.tapAndLeaveLoading(leave)
+        val inboxHost = activity.tapAndLeaveLoading(inbox)
 
         assertTrue(activity.pagePool.back())
         idle()
@@ -107,24 +107,24 @@ class PagePoolTogetherTest : PagePoolAppTest() {
 
         activity.assertAtRest(overview)
         assertFalse(activity.pagePool.state.canGoBack)
-        assertFalse(activity.container(leaveHost).isShown)
+        assertFalse(activity.container(inboxHost).isShown)
     }
 
     @Test
     fun `a second tap while a page is loading behind wins, and back then returns to the page on screen before`() {
         val activity = onHomeWithSpare()
         val pool = activity.pagePool
-        activity.tapAndLeaveLoading(leave)
+        activity.tapAndLeaveLoading(inbox)
 
-        pool.navigate(roster)
+        pool.navigate(calendar)
         idle()
-        val rosterHost = checkNotNull(pool.state.loadingHostId)
-        pool.onPageChanged(pool.navigatorName(rosterHost), roster)
+        val calendarHost = checkNotNull(pool.state.loadingHostId)
+        pool.onPageChanged(pool.navigatorName(calendarHost), calendar)
         idle()
         settleDown()
 
-        activity.assertAtRest(roster)
-        assertEquals(listOf(overview, roster), pool.state.stackEntries.map { it.url }, "Leave never came forward")
+        activity.assertAtRest(calendar)
+        assertEquals(listOf(overview, calendar), pool.state.stackEntries.map { it.url }, "Inbox never came forward")
 
         pool.back()
         idle()
@@ -137,15 +137,15 @@ class PagePoolTogetherTest : PagePoolAppTest() {
     fun `a memory warning while a page is loading behind lets what it can go, and the page still comes forward`() {
         val activity = onHomeWithSpare()
         val pool = activity.pagePool
-        val leaveHost = activity.tapAndLeaveLoading(leave)
+        val inboxHost = activity.tapAndLeaveLoading(inbox)
 
         pool.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW)
         idle()
-        pool.onPageChanged(pool.navigatorName(leaveHost), leave)
+        pool.onPageChanged(pool.navigatorName(inboxHost), inbox)
         idle()
         settleDown()
 
-        activity.assertAtRest(leave)
+        activity.assertAtRest(inbox)
         assertTrue(pool.state.isLive(R.id.hotwire_page_pool_main), "Home, still behind, is kept")
     }
 
@@ -153,14 +153,14 @@ class PagePoolTogetherTest : PagePoolAppTest() {
     fun `the renderer going while a page is loading behind leaves just main, at the page on screen`() {
         val activity = onHomeWithSpare()
         val pool = activity.pagePool
-        activity.tapAndLeaveLoading(leave)
+        activity.tapAndLeaveLoading(inbox)
 
         pool.onRendererLost()
         idle()
         settleDown()
 
         assertEquals(R.id.hotwire_page_pool_main, pool.state.currentHostId)
-        assertEquals(listOf(overview), pool.state.stackEntries.map { it.url }, "Leave never came forward, so back doesn't reach it")
+        assertEquals(listOf(overview), pool.state.stackEntries.map { it.url }, "Inbox never came forward, so back doesn't reach it")
         assertNull(pool.state.loadingHostId)
         assertEquals(listOf(R.id.hotwire_page_pool_main), allHostIds.filter { activity.container(it).isShown })
     }
@@ -169,15 +169,15 @@ class PagePoolTogetherTest : PagePoolAppTest() {
     fun `signing out on the page loading behind brings it forward and lets every other page go`() {
         val activity = onHomeWithSpare()
         val pool = activity.pagePool
-        val leaveHost = activity.tapAndLeaveLoading(leave)
+        val inboxHost = activity.tapAndLeaveLoading(inbox)
 
-        pool.onSessionChanged(pool.navigatorName(leaveHost))
+        pool.onSessionChanged(pool.navigatorName(inboxHost))
         idle()
         settleDown()
 
         assertNull(pool.state.warmHostId)
-        assertEquals(leaveHost, pool.state.currentHostId)
-        assertEquals(listOf(leaveHost), allHostIds.filter { activity.container(it).isShown })
+        assertEquals(inboxHost, pool.state.currentHostId)
+        assertEquals(listOf(inboxHost), allHostIds.filter { activity.container(it).isShown })
         assertFalse(pool.state.canGoBack, "nothing from the old session to go back to")
     }
 
@@ -196,12 +196,12 @@ class PagePoolTogetherTest : PagePoolAppTest() {
         val activity = onHomeWithNoSpare()
         val pool = activity.pagePool
 
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
         assertNull(pool.state.loadingHostId, "no WebView starts from scratch")
-        pool.onPageChanged(MAIN_NAVIGATOR, leave)
+        pool.onPageChanged(MAIN_NAVIGATOR, inbox)
         idle()
-        activity.assertAtRest(leave)
+        activity.assertAtRest(inbox)
         assertEquals(R.id.hotwire_page_pool_main, pool.state.currentHostId)
         assertTrue(pool.state.canGoBack)
 
@@ -219,19 +219,19 @@ class PagePoolTogetherTest : PagePoolAppTest() {
     fun `with no spare ready, tapping the page already on screen again visits it again, and back still goes to the page before`() {
         val activity = onHomeWithNoSpare()
         val pool = activity.pagePool
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
-        pool.onPageChanged(MAIN_NAVIGATOR, leave)
+        pool.onPageChanged(MAIN_NAVIGATOR, inbox)
         idle()
 
-        pool.navigate(leave)
+        pool.navigate(inbox)
         idle()
-        pool.onPageChanged(MAIN_NAVIGATOR, leave)
+        pool.onPageChanged(MAIN_NAVIGATOR, inbox)
         idle()
         settleDown()
 
-        activity.assertAtRest(leave)
-        assertEquals(listOf(overview, leave), pool.state.stackEntries.map { it.url })
+        activity.assertAtRest(inbox)
+        assertEquals(listOf(overview, inbox), pool.state.stackEntries.map { it.url })
     }
 
     @Test
@@ -240,12 +240,12 @@ class PagePoolTogetherTest : PagePoolAppTest() {
         val pool = activity.pagePool
         pool.onTyping(MAIN_NAVIGATOR, true)
 
-        val leaveHost = activity.tapAndLeaveLoading(leave)
-        assertNotEquals(R.id.hotwire_page_pool_main, leaveHost)
-        pool.onPageChanged(pool.navigatorName(leaveHost), leave)
+        val inboxHost = activity.tapAndLeaveLoading(inbox)
+        assertNotEquals(R.id.hotwire_page_pool_main, inboxHost)
+        pool.onPageChanged(pool.navigatorName(inboxHost), inbox)
         idle()
         settleDown()
-        activity.assertAtRest(leave)
+        activity.assertAtRest(inbox)
 
         assertTrue(pool.back())
         idle()
