@@ -1,12 +1,20 @@
 package hotwirepagepool.demo
 
-import android.util.Log
-import hotwirepagepool.PagePoolActivity
+import android.os.Bundle
+import dev.hotwire.navigation.activities.HotwireActivity
+import dev.hotwire.navigation.navigator.NavigatorConfiguration
 
-class MainActivity : PagePoolActivity() {
-    override val startLocation = BuildConfig.BASE_URL.removeSuffix("/") + BuildConfig.START_PATH
-
-    override fun onPageShown(navigatorName: String, url: String?) {
-        Log.i("PagePoolDemo", "shown page=$navigatorName url=$url")
+class MainActivity : HotwireActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
     }
+
+    override fun navigatorConfigurations() = listOf(
+        NavigatorConfiguration(
+            name = "main",
+            startLocation = BuildConfig.BASE_URL.removeSuffix("/") + BuildConfig.START_PATH,
+            navigatorHostId = R.id.main_nav_host
+        )
+    )
 }
