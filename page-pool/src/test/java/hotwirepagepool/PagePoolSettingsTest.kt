@@ -53,8 +53,7 @@ class PagePoolSettingsTest {
             PagePoolSettings.Site(
                 scope = "/app/",
                 sparePath = "/app/page_pool/spare",
-                signInPaths = listOf("/login/auth_from_access_token/", "/login/auth_from_dynamic_magic_link/"),
-                ignoredQueryParams = setOf("locale", "time_format")
+                signInPaths = listOf("/login/auth_from_access_token/", "/login/auth_from_dynamic_magic_link/")
             ),
             PagePoolSettings.site
         )
@@ -74,12 +73,11 @@ class PagePoolSettingsTest {
 
     @Test
     fun `missing or malformed parts of the config fall back to nothing`() {
-        PagePoolSettings.read("""{"sparePath": "page_pool/spare", "signInPaths": "not a list", "ignoredQueryParams": ["", "locale"]}""")
+        PagePoolSettings.read("""{"sparePath": "page_pool/spare", "signInPaths": "not a list"}""")
 
         assertEquals("", PagePoolSettings.site.scope)
         assertNull(PagePoolSettings.site.sparePath, "a spare path has to start at the root")
         assertEquals(emptyList(), PagePoolSettings.site.signInPaths)
-        assertEquals(setOf("locale"), PagePoolSettings.site.ignoredQueryParams)
     }
 
     @Test

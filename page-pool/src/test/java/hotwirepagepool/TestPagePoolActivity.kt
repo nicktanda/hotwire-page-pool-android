@@ -52,8 +52,7 @@ class TestPagePoolActivity : PagePoolActivity() {
             {
               "scope": "/app/",
               "sparePath": "$SPARE_PATH",
-              "signInPaths": ["$SIGN_IN_WITH_TOKEN", "$SIGN_IN_WITH_MAGIC_LINK"],
-              "ignoredQueryParams": ["locale", "time_format"]
+              "signInPaths": ["$SIGN_IN_WITH_TOKEN", "$SIGN_IN_WITH_MAGIC_LINK"]
             }
         """.trimIndent()
 

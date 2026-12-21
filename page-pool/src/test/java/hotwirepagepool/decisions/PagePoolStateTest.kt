@@ -38,7 +38,7 @@ class PagePoolStateTest {
 
     private fun pool(capacity: Int = 4) = PagePoolState(main, spares).apply {
         this.capacity = capacity
-        onPageChanged(main, "$overview?locale=en&time_format=12")
+        onPageChanged(main, overview)
         onShown(main, ++clock)
     }
 
@@ -85,13 +85,6 @@ class PagePoolStateTest {
         assertEquals(PoolAction.Show(main), pool.visit(overview))
     }
 
-    @Test
-    fun `the launch parameters do not make a page different`() {
-        val pool = pool()
-        pool.visit(inbox)
-
-        assertEquals(PoolAction.Show(main), pool.visit("$overview?time_format=24"))
-    }
 
     private fun PagePoolState.openSettlingOn(url: String, landing: String): Int {
         val action = navigate(url, canGrow = true) as PoolAction.Load
@@ -258,7 +251,7 @@ class PagePoolStateTest {
         pool.visit(calendar)
 
         assertEquals(PoolAction.Show(1), pool.goBack())
-        assertEquals(PoolAction.Load(main, "$overview?locale=en&time_format=12", create = false), pool.goBack())
+        assertEquals(PoolAction.Load(main, overview, create = false), pool.goBack())
     }
 
     @Test

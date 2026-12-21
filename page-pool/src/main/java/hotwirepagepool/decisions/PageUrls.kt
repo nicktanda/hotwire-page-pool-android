@@ -5,7 +5,7 @@ import hotwirepagepool.PagePoolSettings
 
 /**
  * Whether two addresses are the same page: the same host and path, ignoring a
- * trailing slash, with the same query apart from the parameters the site said to ignore, in any order.
+ * trailing slash, with the same query, in any order.
  */
 internal fun samePage(left: String?, right: String?): Boolean {
     if (left == null || right == null) return false
@@ -25,7 +25,6 @@ internal fun isUnder(url: String, address: String?): Boolean {
 private fun pageKey(url: String): String {
     val uri = Uri.parse(url)
     val query = uri.queryParameterNames
-        .filterNot { it in PagePoolSettings.site.ignoredQueryParams }
         .sorted()
         .joinToString("&") { name -> "$name=${uri.getQueryParameters(name).joinToString(",")}" }
     return "${uri.host}${uri.path?.trimEnd('/')}?$query"

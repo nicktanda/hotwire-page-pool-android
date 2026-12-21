@@ -8,8 +8,7 @@ object PagePoolSettings {
     data class Site(
         val scope: String = "",
         val sparePath: String? = null,
-        val signInPaths: List<String> = emptyList(),
-        val ignoredQueryParams: Set<String> = emptySet()
+        val signInPaths: List<String> = emptyList()
     )
 
     @Volatile
@@ -53,8 +52,7 @@ object PagePoolSettings {
         site = Site(
             scope = config.optString("scope", ""),
             sparePath = config.optString("sparePath", "").takeIf { it.startsWith("/") },
-            signInPaths = config.optJSONArray("signInPaths").strings(),
-            ignoredQueryParams = config.optJSONArray("ignoredQueryParams").strings().toSet()
+            signInPaths = config.optJSONArray("signInPaths").strings()
         )
     }
 

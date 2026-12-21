@@ -31,10 +31,6 @@ class PageUrlsTest {
         assertTrue(samePage("$calendar?week=2&team=5", "$calendar?team=5&week=2"))
     }
 
-    @Test
-    fun `the language and time format the app adds do not make a different page`() {
-        assertTrue(samePage(calendar, "$calendar?locale=en&time_format=24"))
-    }
 
     @Test
     fun `another query, path or site is a different page`() {
