@@ -8,7 +8,7 @@ It depends only on Hotwire Native (`dev.hotwire:core` and `dev.hotwire:navigatio
 
 ```groovy
 dependencies {
-    implementation "io.github.nicktanda:hotwire-page-pool-android:0.1.0"
+    implementation "com.github.nicktanda:hotwire-page-pool-android:<tag or commit>"
 }
 ```
 
